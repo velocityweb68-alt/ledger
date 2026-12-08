@@ -363,7 +363,8 @@
     position:fixed; left:50%; bottom:28px; z-index:60;
     transform:translate(-50%, 12px); opacity:0; pointer-events:none;
     background:var(--text); color:var(--bg-elev);
-    padding:10px 18px; border-radius:999px; font-weight:600; font-size:14.5px;
+    padding:10px 18px; border-radius:14px; font-weight:600; font-size:14.5px; line-height:1.35;
+    max-width:min(90vw, 440px); width:max-content; text-align:center;
     transition:opacity .2s, transform .2s;
   }
   .toast.show{ opacity:1; transform:translate(-50%, 0); }
@@ -459,6 +460,37 @@
   .wk-items{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
   .wk-items .rest{ font-size:13.5px; color:var(--text-faint); }
   .wk-open{ all:unset; cursor:pointer; font-size:13.5px; font-weight:600; color:var(--accent); padding:2px 4px; }
+  .wk-acts{ display:inline-flex; gap:4px; margin-left:auto; }
+  .wk-changed{ font-size:11px; font-weight:700; color:var(--text-faint); text-transform:uppercase; letter-spacing:.05em; }
+
+  /* ============ SCHEDULE ============ */
+  .day-edit{ grid-column:1 / -1; background:var(--bg-elev2); border:1px solid var(--border); border-radius:var(--r-md); padding:14px 14px 12px; margin-top:4px; }
+  .block > .day-edit{ margin-top:0; background:transparent; border:none; padding:0; }
+  .de-title{ font-weight:700; font-size:15px; margin-bottom:10px; }
+  .de-sport{ padding:12px 0; border-top:1px solid var(--border-soft); }
+  .de-sport:first-of-type{ border-top:none; padding-top:2px; }
+  .de-name{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; font-weight:700; font-size:14px; margin-bottom:8px; }
+  .de-name span{ font-weight:500; font-size:12.5px; color:var(--text-faint); }
+  .de-sport .row{ margin-top:12px; }
+  .de-sport .field{ margin-bottom:4px; }
+  .fchips.tight{ gap:6px; }
+  .fchips.tight button{ padding:7px 13px; font-size:13.5px; }
+  .day-edit .btnrow{ margin-top:12px; }
+  .sched-mode{ display:flex; justify-content:space-between; align-items:center; gap:8px 12px; flex-wrap:wrap; padding:10px 0; border-bottom:1px solid var(--border-soft); }
+  .sched-mode:first-of-type{ padding-top:0; }
+  .sm-text{ font-size:13.5px; color:var(--text-dim); line-height:1.45; flex:1; min-width:200px; }
+  .sm-text b{ color:var(--text); margin-right:4px; }
+  .warn-text{ color:var(--warm); font-weight:600; }
+  .sched-h{ font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--text-faint); margin:18px 0 8px; }
+  .sched-add .row > .field{ min-width:120px; }
+  .sched-row{ display:grid; grid-template-columns:44px minmax(0,1fr) auto; gap:12px; align-items:center; padding:9px 0; border-bottom:1px solid var(--border-soft); }
+  .sched-row:last-child{ border-bottom:none; }
+  .sr-date{ font-size:11.5px; color:var(--text-faint); text-align:center; line-height:1.2; }
+  .sr-date b{ display:block; font-family:var(--font-display); font-size:19px; color:var(--text); line-height:1.05; }
+  .sr-what{ font-size:14px; font-weight:600; min-width:0; overflow-wrap:anywhere; }
+  .sr-sub{ font-size:12.5px; font-weight:500; color:var(--text-faint); margin-top:2px; }
+  .sr-act{ display:flex; gap:2px; }
+  .plan-note a{ color:var(--accent); font-weight:600; text-decoration:none; }
 
   .cov{ display:flex; flex-wrap:wrap; gap:8px; }
   .cov span{ display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:999px; font-size:13.5px; font-weight:600; background:var(--bg-elev2); border:1px solid var(--border-soft); color:var(--text-faint); }
@@ -672,7 +704,7 @@
 <div class="app">
   <nav class="rail" aria-label="Sections">
     <div class="rail-brand">LE<span>D</span>GER</div>
-    <div class="rail-group"><button data-view="today" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Today</span></button><button data-view="train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg><span>Train</span></button><button data-view="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-3M12 16V7M17 16v-6"/></svg><span>Progress</span></button><button data-view="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M9.2 9.5v11M14.8 9.5v11"/></svg><span>Week</span></button></div>
+    <div class="rail-group"><button data-view="today" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Today</span></button><button data-view="train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg><span>Train</span></button><button data-view="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-3M12 16V7M17 16v-6"/></svg><span>Progress</span></button><button data-view="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M9.2 9.5v11M14.8 9.5v11"/></svg><span>Schedule</span></button></div>
     <div class="rail-group"><button data-view="weight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16.5" rx="3"/><path d="M8.5 10a4.5 4.5 0 0 1 7 0M12 10l1.6-2.2"/></svg><span>Weight</span></button><button data-view="strength"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/></svg><span>Strength</span></button><button data-view="speed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3z"/></svg><span>Performance</span></button></div>
     <div class="rail-group"><button data-view="coach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 17h-8l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 5 5z"/></svg><span>Coach</span></button><button data-view="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5v-13zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5v-13z"/></svg><span>Learn</span></button></div>
     <div class="rail-foot"><button data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button><div class="rail-note">Saved in this browser only.</div></div>
@@ -949,13 +981,14 @@
 
     <!-- VOLUME -->
     <section class="view" id="view-week">
-      <h1>Week</h1>
+      <h1>Schedule</h1>
       <p class="subtitle" id="weekSubtitle"></p>
       <div class="block">
         <div class="block-title"><span id="weekTitle">This week</span><span class="side" id="weekRange"></span></div>
         <div class="tabs2" id="weekTabs"></div>
         <div id="weekList"></div>
       </div>
+      <div class="block" id="schedBlock"></div>
       <div class="block">
         <div class="block-title">Movement coverage<span class="side">Last 7 days, team lifts included</span></div>
         <div id="coverage"></div>
@@ -1046,7 +1079,7 @@
 <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
 <div class="sheet" id="moreSheet" role="dialog" aria-label="More sections" hidden>
   <div class="grab" aria-hidden="true"></div>
-  <button data-view="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M9.2 9.5v11M14.8 9.5v11"/></svg><span>Week</span></button>
+  <button data-view="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M9.2 9.5v11M14.8 9.5v11"/></svg><span>Schedule</span></button>
   <button data-view="weight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16.5" rx="3"/><path d="M8.5 10a4.5 4.5 0 0 1 7 0M12 10l1.6-2.2"/></svg><span>Weight</span></button><button data-view="strength"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/></svg><span>Strength</span></button><button data-view="speed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3z"/></svg><span>Performance</span></button><button data-view="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5v-13zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5v-13z"/></svg><span>Learn</span></button><button data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1568,7 +1601,7 @@ function toast(msg){
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(()=>t.classList.remove('show'), 1800);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), Math.min(4000, 1800 + Math.max(0, String(msg).length-40)*35));   /* longer messages stay up long enough to read */
 }
 /* +/- buttons; an empty field jumps straight to a sensible starting value */
 function stepInput(id, delta, start){
@@ -1785,6 +1818,8 @@ function renderPlanToday(){
   if(!activeSports().length) notes.push('<strong>Add your sports in Settings</strong> and Ledger plans every day around your games, practices and team lifts.');
   if(f && !f.checked && f.spike && sessions.length) notes.push('<strong>Your training load jumped this week,</strong> so sprint and accessory volume is trimmed. Check in above and Ledger fine-tunes it to how you feel.');
   notes.push(escapeHtml(dayFuel(plan).tip));
+  const ng = !plan.game && activeSports().length ? nextGameLine(ds) : '';
+  if(ng) notes.push('<a href="#" onclick="go(\'week\');return false;">'+escapeHtml(ng)+'</a>');
   el.innerHTML = '<div class="plan-items">'+items.join('')+'</div>'+notes.map(n=>'<p class="plan-note">'+n+'</p>').join('');
 }
 
@@ -2129,7 +2164,8 @@ const DEFAULT_PROFILE = {
   direction:'hold', playingWeight:null,
   liftDays:[1,2,4,5], fieldDays:[1,3,5],
   sex:'na', age:null, heightCm:null, weight:null, activity:1.55,
-  onboarded:false, notice:false
+  onboarded:false, notice:false,
+  events:[], datedGames:[]   /* the real schedule: see SCHEDULE */
 };
 function newSport(id){
   const d = SPORTS[id];
@@ -2399,7 +2435,7 @@ function renderOnboard(){
     html += '<h2>What do you play?</h2>'+
       '<p class="note" style="margin-top:0;">Ledger plans every week around your season: games, practices and the lifts your team already runs. '+
       'Football, rugby and basketball for now. Pick every sport you play.</p>'+
-      (joinPrefilled ? '<div class="adj good">Your team\'s schedule is filled in from the invite. Pick your position and check the days.</div>' : '')+
+      (joinPrefilled ? '<div class="adj good">Your team\'s schedule is filled in from the invite'+(function(n){ return n ? ', including '+n+' game date'+(n===1 ? '' : 's') : ''; })(schedList().filter(e=>e.kind==='game' && e.date>=todayStr()).length)+'. Pick your position and check the days.</div>' : '')+
       (IS_APP && !joinPrefilled ? '<div class="invite-paste"><label for="obInvite">Got a team invite?</label><div class="invite-row">'+
         '<input id="obInvite" type="text" inputmode="url" placeholder="Paste the invite link" autocomplete="off" autocapitalize="off" spellcheck="false">'+
         '<button class="btn ghost" onclick="pasteInvite()">Paste</button></div><div class="field-hint">It fills in your team\'s season dates and days.</div></div>' : '')+
@@ -3177,7 +3213,7 @@ function dayChipsHtml(p){
   return out;
 }
 let weekOffset = null;   /* 0 = this week, 1 = next week; on Sundays the week is nearly over, so default to next */
-function setWeekOffset(n){ weekOffset = n; renderWeek(); }
+function setWeekOffset(n){ weekOffset = n; if(dayEdit && dayEdit.host==='week') dayEdit = null; renderWeek(); }
 function renderWeek(){
   const list = document.getElementById('weekList');
   if(!list) return;
@@ -3195,9 +3231,14 @@ function renderWeek(){
     const p0 = dayPlan(ds), d = parseDate(ds), f = dayFeel(ds);
     const p = f && f.checked ? Object.assign({}, p0, {sessions:feelSessions(p0, f)}) : p0;
     const chips = dayChipsHtml(p);
-    return '<div class="wk-day'+(ds===today?' today':'')+'"><div class="wk-date">'+DAY_SHORT[d.getDay()]+'<b>'+d.getDate()+'</b></div>'+
+    const editing = dayEdit && dayEdit.host==='week' && dayEdit.ds===ds;
+    const changed = activeSports().some(sp=>schedOn(ds, sp.id));
+    return '<div class="wk-day'+(ds===today?' today':'')+(editing?' editing':'')+'"><div class="wk-date">'+DAY_SHORT[d.getDay()]+'<b>'+d.getDate()+'</b></div>'+
       '<div class="wk-items">'+(chips.length ? chips.join('') : '<span class="rest">Rest</span>')+
-      ((p.sessions.length || p.team) ? '<button class="wk-open" onclick="openTrain(\''+ds+'\')">Open</button>' : '')+'</div></div>';
+      (changed ? '<span class="wk-changed" title="Changed from your usual week">Changed</span>' : '')+
+      '<span class="wk-acts">'+((p.sessions.length || p.team) ? '<button class="wk-open" onclick="openTrain(\''+ds+'\')">Open</button>' : '')+
+      (activeSports().length && !editing ? '<button class="wk-open" onclick="openDayEdit(\''+ds+'\',\'week\')">Change</button>' : '')+'</span></div>'+
+      (editing ? dayEditHtml() : '')+'</div>';
   }).join('');
 
   const have = coverage(today);
@@ -3206,6 +3247,7 @@ function renderWeek(){
     (COVER.some(([k])=>!have.has(k))
       ? '<p class="note">Anything without a tick gets picked up by the next add-on, so a team lift that skips it still gets covered.</p>'
       : '<p class="note">Every pattern is covered this week.</p>');
+  renderSchedule();
   renderLoadChart();
   renderExtraLog();
 }
@@ -3326,8 +3368,8 @@ const BLOCK_OF = {warm:'Warm-up', drill:'Speed', start:'Speed', sled:'Speed', bu
 const TICK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const CORE_LIFTS = {'Barbell Bench Press':'Bench','Back Squat':'Squat','Conventional Deadlift':'Deadlift','Power Clean':'Clean'};
 
-function openTrain(ds){ trainDate = ds || todayStr(); teamFormOpen = false; go('train'); }
-function setTrainDate(ds){ trainDate = ds; teamFormOpen = false; renderTrain(); }
+function openTrain(ds){ trainDate = ds || todayStr(); teamFormOpen = false; dayEdit = null; go('train'); }
+function setTrainDate(ds){ trainDate = ds; teamFormOpen = false; if(dayEdit && dayEdit.host==='train') dayEdit = null; renderTrain(); }
 function val(id){ const el = document.getElementById(id); return el ? el.value : ''; }
 function itemText(it){
   if(it.unit==='field') return fieldText(it.slot, it.sets) + (it.extra ? ', '+it.extra : '');
@@ -3449,7 +3491,8 @@ function sessionCardHtml(ds, s, si, f){
 }
 function eventLine(ev){
   const nm = sportLabel(ev.sport);
-  return ev.kind==='game' ? nm+' game' : ev.kind==='practice' ? nm+' practice' : nm+' team lift';
+  return (ev.kind==='game' ? nm+' game' : ev.kind==='practice' ? nm+' practice' : nm+' team lift')+
+    (ev.opp ? ' vs '+ev.opp : '')+(ev.time ? ' · '+fmtTime(ev.time) : '');
 }
 function quickLogHtml(ds, kind, sport, pre){
   const done = loadLog.find(e=>e.date===ds && e.kind===kind && e.sport===sport);
@@ -3495,12 +3538,12 @@ function renderTrain(){
     '<button class="btn ghost small" onclick="shiftTrainWeek(1)">Next week</button></div>';
   if(ds===todayStr() && (plan.sessions.length || plan.events.length)) h += '<div class="checkin-host" data-host="train"></div>';
   if(!activeSports().length){
-    h += '<div class="block"><div class="block-title">Add your sport</div><p class="note" style="margin-top:0;">Ledger plans each week around your games, practices and team lifts. Until you add football or rugby, it treats every week as off-season.</p>'+
+    h += '<div class="block"><div class="block-title">Add your sport</div><p class="note" style="margin-top:0;">Ledger plans each week around your games, practices and team lifts. Until you add a sport, it treats every week as off-season.</p>'+
          '<div class="btnrow" style="margin-top:12px;"><button class="btn" onclick="go(\'settings\')">Add your sport</button></div></div>';
   }
   plan.events.filter(e=>e.kind!=='team').forEach((ev, i)=>{
     h += '<div class="block"><div class="sess-head"><div><span class="tag '+(ev.kind==='game'?'game':'')+'">'+(ev.kind==='game'?'Game':'Practice')+'</span><h2>'+escapeHtml(eventLine(ev))+'</h2></div></div>'+
-      (ev.kind==='game' ? '<p class="note" style="margin:0 0 10px;">No training from Ledger today. Eat a familiar, carb-heavy meal 3 to 4 hours before, sip water through the day, and warm up with your team.</p>'
+      (ev.kind==='game' ? '<p class="note" style="margin:0 0 10px;">No training from Ledger today. '+escapeHtml(gameMealTip(ev).replace(/^Game day: e/,'E'))+' Warm up with your team.</p>'
                         : '<p class="note" style="margin:0 0 10px;">Practice counts toward your training load. Log it afterwards so Ledger can keep the rest of the week in balance.</p>')+
       quickLogHtml(ds, ev.kind, ev.sport, 'tq'+i)+'</div>';
   });
@@ -3510,9 +3553,11 @@ function renderTrain(){
     h += '<div class="block"><div class="sess-head"><div><span class="tag">Rest</span><h2>Rest day</h2></div></div>'+
       '<p class="note" style="margin:0;">Nothing scheduled. Walk, stretch and get to bed on time. Recovery is when the training actually turns into speed and strength.</p></div>';
   }
-  if(!plan.team && !teamFormOpen && !(f && f.head)){
-    h += '<div class="btnrow" style="margin:0 0 16px;"><button class="btn ghost small" onclick="teamFormOpen=true;renderTrain()">Log a team lift on this day</button></div>';
-  }
+  if(dayEdit && dayEdit.host==='train' && dayEdit.ds===ds) h += '<div class="block">'+dayEditHtml()+'</div>';
+  const btns = [];
+  if(activeSports().length && !(dayEdit && dayEdit.host==='train' && dayEdit.ds===ds)) btns.push('<button class="btn ghost small" onclick="openDayEdit(\''+ds+'\',\'train\')">Change this day</button>');
+  if(!plan.team && !teamFormOpen && !(f && f.head)) btns.push('<button class="btn ghost small" onclick="teamFormOpen=true;renderTrain()">Log a team lift on this day</button>');
+  if(btns.length) h += '<div class="btnrow" style="margin:0 0 16px;">'+btns.join('')+'</div>';
   area.innerHTML = h;
   renderCheckins();
 }
@@ -3696,36 +3741,50 @@ function findExLoose(name){
 }
 function eventsOn(date){
   const d = (date instanceof Date) ? date : parseDate(date);
-  const wd = d.getDay(), out = [];
+  const wd = d.getDay(), out = [], day = schedIndex()[isoLocal(d)] || {};
   activeSports().forEach(sp=>{
-    const ph = sportPhase(sp, d);
-    if(ph==='in'){
-      if(sp.games.includes(wd)) out.push({kind:'game', sport:sp.id});
-      else if(sp.practice.includes(wd)) out.push({kind:'practice', sport:sp.id});
+    const ov = day[sp.id];
+    if(ov){
+      /* a changed day replaces the usual one: a moved game, an extra practice, a day off */
+      if(ov.kind==='game' || ov.kind==='practice'){
+        const ev = {kind:ov.kind, sport:sp.id, set:true};
+        if(ov.opp) ev.opp = ov.opp;
+        if(ov.time) ev.time = ov.time;
+        out.push(ev);
+      }
+    } else {
+      const k = usualKind(sp, d);
+      if(k) out.push({kind:k, sport:sp.id});
     }
-    if((ph==='in' || sp.teamYear) && sp.team.includes(wd)) out.push({kind:'team', sport:sp.id});
+    if(usualTeam(sp, d) && !(ov && (ov.noTeam || ov.kind==='game'))) out.push({kind:'team', sport:sp.id});
   });
   return out;
 }
 function isGameDay(d){ return eventsOn(d).some(e=>e.kind==='game'); }
 
-/* In season Ledger lifts only on days at least two away from a game and never the day after.
-   If the team already lifts, Ledger adds one short add-on instead of a second program. */
+/* In season Ledger lifts only on days at least two away from a game and never the day after
+   a collision game. Works from the real dates of this Monday-to-Sunday week, so a moved game
+   moves the lifts with it. If the team already lifts, Ledger adds one short add-on instead. */
 function inSeasonOwn(d){
-  const ins = activeSports().filter(sp=>sportPhase(sp, d)==='in');
-  const teamDays = new Set(), blocked = new Set();
-  ins.forEach(sp=>{
-    sp.team.forEach(t=>teamDays.add(t));
-    /* never the day before a game; after a collision game, not the next day either */
-    sp.games.forEach(g=>{ blocked.add(g); blocked.add((g+6)%7); if(!SPORTS[sp.id].court) blocked.add((g+1)%7); });
+  const days = weekDates(isoLocal(d));
+  const shift = (ds, n) => isoLocal(addDays(parseDate(ds), n));
+  const blocked = new Set(), teamDates = new Set();
+  [shift(days[0], -1)].concat(days, [shift(days[6], 1)]).forEach(ds=>{
+    eventsOn(ds).forEach(e=>{
+      if(e.kind==='game'){
+        blocked.add(ds); blocked.add(shift(ds, -1));
+        if(!SPORTS[e.sport].court) blocked.add(shift(ds, 1));
+      }
+      if(e.kind==='team' && days.includes(ds)) teamDates.add(ds);
+    });
   });
-  const free = WEEK_ORDER.filter(w=>!blocked.has(w) && !teamDays.has(w));
+  const free = days.filter(ds=>!blocked.has(ds) && !teamDates.has(ds) && phaseOn(parseDate(ds))==='in');
   const out = {};
   if(!free.length) return out;
-  if(teamDays.size){ out[free[0]] = 'addon'; return out; }
+  if(teamDates.size){ out[free[0]] = 'addon'; return out; }
   out[free[0]] = 'inLower';
-  const idx = w => WEEK_ORDER.indexOf(w);
-  const second = free.find(w=>idx(w)-idx(free[0])>=2);
+  const gap = ds => Math.round((parseDate(ds) - parseDate(free[0]))/864e5);
+  const second = free.find(ds=>gap(ds)>=2);
   const alt = free.length>1 ? free[free.length-1] : null;
   if(second!==undefined) out[second] = 'inUpper'; else if(alt!==null) out[alt] = 'inUpper';
   return out;
@@ -3773,13 +3832,16 @@ function dayPlan(dateStr){
   else if(hitYesterday) keys.push('recovery');
   else if(phase==='in'){
     if(!team){
-      const own = inSeasonOwn(d)[wd];
+      const own = inSeasonOwn(d)[isoLocal(d)];
       if(own) keys.push(own);
       else if(gameTomorrow && !practice) keys.push('primer');
     }
+  } else if(gameTomorrow){
+    /* a game entered outside the season dates (a scrimmage, a playoff run) still gets a fresh day before it */
+    if(!practice) keys.push('primer');
   } else {
     const p = offSeasonPlan(wd, phase);
-    if(p.fieldKey) keys.push(p.fieldKey);
+    if(p.fieldKey && !practice) keys.push(p.fieldKey);
     if(p.liftKey && !team) keys.push(p.liftKey);
   }
   const sessions = keys.map(k=>({key:k, kind:kindOf(k), name:sessionName(k), when:''}));
@@ -3946,7 +4008,7 @@ function loadSpike(){ const w = loadWeeks(); return w.weeks>=2 && w.avg>0 && w.t
 /* ---- food follows the schedule: more carbs before and on game day, fewer on rest days ---- */
 function dayFuel(plan){
   const work = plan.sessions.filter(s=>s.kind==='lift' || s.kind==='field').length + (plan.practice ? 1 : 0) + (plan.team ? 1 : 0);
-  if(plan.game) return {mult:1.2, label:'Game day', tip:'Game day: eat a familiar, carb-heavy meal 3 to 4 hours before, and sip water all day.'};
+  if(plan.game) return {mult:1.2, label:'Game day', tip:gameMealTip(plan.game)};
   if(plan.gameTomorrow) return {mult:1.15, label:'Game tomorrow', tip:'Game tomorrow: top up carbs at dinner with rice, pasta or potatoes, and stick to foods you know sit well.'};
   if(work>=2) return {mult:1.1, label:'Two sessions', tip:'Two sessions today: eat carbs and protein within a couple of hours of each one.'};
   if(work===0 && !plan.gameYesterday) return {mult:0.85, label:'Rest day', tip:'Rest day: a bit less carbohydrate, the same protein.'};
@@ -3963,6 +4025,313 @@ function dayTargets(ds){
 function weekDates(refStr){
   const d = parseDate(refStr), idx = (d.getDay()+6)%7, mon = addDays(d, -idx);
   return [0,1,2,3,4,5,6].map(i=>isoLocal(addDays(mon, i)));
+}
+
+/* ================= SCHEDULE =================
+   The weekly pattern (game, practice and team-lift days) is the starting guess. Any single
+   day can be changed, and a sport whose games move around can switch to exact game dates.
+     profile.events     [{date:'YYYY-MM-DD', sport, kind:'game'|'practice'|'off', opp?, time?, noTeam?}]
+                        one entry per date and sport; it replaces that sport's usual day
+     profile.datedGames sport ids whose games come only from profile.events */
+let _schedSrc = null, _schedN = -1, _schedIdx = {};
+function schedList(){ return Array.isArray(profile.events) ? profile.events : []; }
+function schedIndex(){
+  const list = schedList();
+  if(list!==_schedSrc || list.length!==_schedN){
+    _schedIdx = {};
+    list.forEach(e=>{ if(e && e.date && e.sport) (_schedIdx[e.date] = _schedIdx[e.date] || {})[e.sport] = e; });
+    _schedSrc = list; _schedN = list.length;
+  }
+  return _schedIdx;
+}
+function schedOn(ds, id){ const day = schedIndex()[ds]; return day ? day[id] || null : null; }
+function datedMode(id){ return (profile.datedGames||[]).includes(id); }
+/* keeps a year of history, sorted, so the list stays small */
+function setSchedList(list){
+  const cut = isoLocal(addDays(parseDate(todayStr()), -370));
+  profile.events = list.filter(e=>e && e.date>=cut && SPORTS[e.sport])
+    .sort((a,b)=>a.date<b.date ? -1 : a.date>b.date ? 1 : (a.sport<b.sport ? -1 : 1));
+  saveProfile();
+}
+/* what the weekly pattern says, before any change to the day */
+function usualKind(sp, d){
+  if(sportPhase(sp, d)!=='in') return null;
+  const wd = d.getDay();
+  if(!datedMode(sp.id) && sp.games.includes(wd)) return 'game';
+  if(sp.practice.includes(wd)) return 'practice';
+  return null;
+}
+function usualTeam(sp, d){ return (sportPhase(sp, d)==='in' || sp.teamYear) && sp.team.includes(d.getDay()); }
+
+function fmtTime(t){
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(t||''));
+  if(!m) return '';
+  const h = Number(m[1]);
+  return ((h+11)%12+1)+':'+m[2]+' '+(h<12 ? 'AM' : 'PM');
+}
+function validTime(t){ return typeof t==='string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t); }
+function validIso(s){ return typeof s==='string' && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s) && !isNaN(parseDate(s)); }
+function cleanOpp(s){ return String(s||'').replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim().slice(0, 40); }
+function addMinutes(t, mins){
+  const [h, m] = t.split(':').map(Number);
+  const x = ((h*60 + m + mins) % 1440 + 1440) % 1440;
+  return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
+}
+/* the pre-game meal, timed off the start time when there is one */
+function gameMealTip(ev){
+  if(ev && validTime(ev.time)){
+    const h = Number(ev.time.split(':')[0]);
+    if(h<11) return 'Game at '+fmtTime(ev.time)+': have a familiar, carb-heavy breakfast around '+fmtTime(addMinutes(ev.time, -150))+', 2 to 3 hours before, and sip water all morning.';
+    return 'Game at '+fmtTime(ev.time)+': eat a familiar, carb-heavy meal around '+fmtTime(addMinutes(ev.time, -210))+', 3 to 4 hours before, and sip water all day.';
+  }
+  return 'Game day: eat a familiar, carb-heavy meal 3 to 4 hours before, and sip water all day.';
+}
+
+/* ---- the next game, for Today ---- */
+function nextGame(fromStr, days){
+  const d0 = parseDate(fromStr);
+  for(let i=1; i<=days; i++){
+    const ds = isoLocal(addDays(d0, i));
+    const g = eventsOn(ds).find(e=>e.kind==='game');
+    if(g) return {ds, ev:g, inDays:i};
+  }
+  return null;
+}
+function inDaysWord(n){ return n===1 ? 'tomorrow' : 'in '+n+' days'; }
+function nextGameLine(ds){
+  const n = nextGame(ds, 10);
+  if(!n) return '';
+  const d = parseDate(n.ds), many = activeSports().length>1;
+  const who = (many ? sportLabel(n.ev.sport)+' ' : '')+(n.ev.opp ? 'vs '+n.ev.opp : (many ? 'game' : ''));
+  return 'Next game: '+DAY_SHORT[d.getDay()]+' '+shortDate(n.ds)+(n.ev.time ? ', '+fmtTime(n.ev.time) : '')+(who ? ', '+who : '')+' ('+inDaysWord(n.inDays)+')';
+}
+
+/* ---- changing a single day ---- */
+let dayEdit = null;   /* {ds, host:'week'|'train', sel:{sportId:{kind, opp, time, team}}} */
+function openDayEdit(ds, host){
+  const d = parseDate(ds), sel = {};
+  activeSports().forEach(sp=>{
+    const ov = schedOn(ds, sp.id);
+    const k = ov ? ov.kind : (usualKind(sp, d) || 'off');
+    sel[sp.id] = {kind:k, opp: ov && ov.opp || '', time: ov && ov.time || '', team: !(ov && ov.noTeam)};
+  });
+  dayEdit = {ds, host, sel};
+  if(host==='train') renderTrain(); else renderWeek();
+  setTimeout(()=>{ const el = document.querySelector('.day-edit'); if(el && el.scrollIntoView) el.scrollIntoView({block:'nearest', behavior:'smooth'}); }, 30);
+}
+function cancelDayEdit(){ const h = dayEdit && dayEdit.host; dayEdit = null; if(h==='train') renderTrain(); else renderWeek(); }
+function readDayEdit(){
+  if(!dayEdit) return;
+  Object.keys(dayEdit.sel).forEach(id=>{
+    const s = dayEdit.sel[id];
+    const o = document.getElementById('de_opp_'+id), t = document.getElementById('de_time_'+id), tm = document.getElementById('de_team_'+id);
+    if(o) s.opp = o.value;
+    if(t) s.time = t.value;
+    if(tm) s.team = tm.checked;
+  });
+}
+function dayEditKind(id, kind){
+  if(!dayEdit || !dayEdit.sel[id]) return;
+  readDayEdit();
+  dayEdit.sel[id].kind = kind;
+  if(dayEdit.host==='train') renderTrain(); else renderWeek();
+}
+function dayEditHtml(){
+  const ds = dayEdit.ds, d = parseDate(ds);
+  const usualWord = {game:'a game', practice:'practice', off:'nothing'};
+  let h = '<div class="day-edit" data-enter="saveDayEdit"><div class="de-title">Change '+DAY_SHORT[d.getDay()]+' '+shortDate(ds)+'</div>';
+  activeSports().forEach(sp=>{
+    const s = dayEdit.sel[sp.id], id = sp.id;
+    if(!s) return;
+    const usual = usualKind(sp, d) || 'off', team = usualTeam(sp, d);
+    h += '<div class="de-sport"><div class="de-name">'+escapeHtml(sportLabel(id))+'<span>Usually '+usualWord[usual]+(team ? ' and a team lift' : '')+'</span></div>'+
+      '<div class="fchips tight" role="group" aria-label="'+escapeHtml(sportLabel(id))+' on this day">'+
+      ['game','practice','off'].map(k=>'<button type="button" aria-pressed="'+(s.kind===k)+'" onclick="dayEditKind(\''+id+'\',\''+k+'\')">'+{game:'Game',practice:'Practice',off:'Nothing'}[k]+'</button>').join('')+'</div>';
+    if(s.kind==='game'){
+      h += '<div class="row"><div class="field"><label for="de_opp_'+id+'">Opponent</label><input id="de_opp_'+id+'" type="text" maxlength="40" autocomplete="off" placeholder="Optional" value="'+escapeHtml(s.opp)+'"></div>'+
+        '<div class="field"><label for="de_time_'+id+'">Start time</label><input id="de_time_'+id+'" type="time" value="'+escapeHtml(s.time)+'"></div></div>';
+    } else if(s.kind==='practice'){
+      h += '<div class="row"><div class="field"><label for="de_time_'+id+'">Start time</label><input id="de_time_'+id+'" type="time" value="'+escapeHtml(s.time)+'"><div class="field-hint">Optional</div></div></div>';
+    }
+    if((team || !s.team) && s.kind!=='game') h += '<label class="check-line"><input id="de_team_'+id+'" type="checkbox"'+(s.team ? ' checked' : '')+'> Team lift this day</label>';
+    h += '</div>';
+  });
+  const changed = activeSports().some(sp=>schedOn(ds, sp.id));
+  h += '<div class="btnrow"><button class="btn small" onclick="saveDayEdit()">Save</button><button class="btn ghost small" onclick="cancelDayEdit()">Cancel</button>'+
+    (changed ? '<button class="btn ghost small" onclick="resetDay(\''+ds+'\')">Back to the usual</button>' : '')+'</div>'+
+    '<p class="note">Ledger rebuilds the week around it: no hard lifting the day before a game'+
+    (activeSports().some(sp=>!SPORTS[sp.id].court) ? ', and the day after a football or rugby game is recovery' : '')+'.</p></div>';
+  return h;
+}
+/* stores only what differs from the usual week */
+function schedEntry(sp, d, ds, s){
+  const usual = usualKind(sp, d) || 'off', team = usualTeam(sp, d);
+  const opp = s.kind==='game' ? cleanOpp(s.opp) : '';
+  const time = s.kind!=='off' && validTime(s.time) ? s.time : '';
+  const noTeam = s.kind!=='game' && team && !s.team;
+  if(s.kind===usual && !opp && !time && !noTeam) return null;
+  const e = {date:ds, sport:sp.id, kind:s.kind};
+  if(opp) e.opp = opp;
+  if(time) e.time = time;
+  if(noTeam) e.noTeam = true;
+  return e;
+}
+function saveDayEdit(){
+  if(!dayEdit) return;
+  readDayEdit();
+  const ds = dayEdit.ds, d = parseDate(ds), ids = activeSports().map(sp=>sp.id);
+  const list = schedList().filter(e=>!(e.date===ds && ids.includes(e.sport)));
+  activeSports().forEach(sp=>{ const s = dayEdit.sel[sp.id]; const e = s ? schedEntry(sp, d, ds, s) : null; if(e) list.push(e); });
+  const host = dayEdit.host;
+  dayEdit = null;
+  setSchedList(list);
+  renderEverything();
+  if(host==='train') renderTrain();
+  toast('Saved. The week is rebuilt around it');
+}
+function resetDay(ds){
+  setSchedList(schedList().filter(e=>e.date!==ds));
+  const host = dayEdit && dayEdit.host;
+  dayEdit = null;
+  renderEverything();
+  if(host==='train') renderTrain();
+  toast('Back to your usual week');
+}
+
+/* ---- the Schedule block: how games fall, adding games by date, what's coming up ---- */
+function daysWord(arr){ return arr.length ? listWords(WEEK_ORDER.filter(w=>arr.includes(w)).map(w=>DAY_SHORT[w])) : ''; }
+function seasonText(sp){ return mdText(sp.start)+' to '+mdText(sp.end); }
+function mdText(md){ const d = mdDate(md, 2001); return d.toLocaleDateString(undefined, {month:'short', day:'numeric'}); }
+function datedCount(id){
+  const ref = parseDate(todayStr());
+  const sp = activeSports().find(s=>s.id===id) || (typeof draft!=='undefined' && draft && draft.sports ? draft.sports.find(s=>s.id===id) : null);
+  if(!sp) return 0;
+  const w = seasonWindows(sp, ref).find(x=>ref<=x.e) || seasonWindows(sp, ref)[1];
+  return schedList().filter(e=>e.sport===id && e.kind==='game' && parseDate(e.date)>=w.s && parseDate(e.date)<=w.e).length;
+}
+function overrideText(e){
+  const sp = activeSports().find(s=>s.id===e.sport), nm = sportLabel(e.sport);
+  if(e.kind==='game') return eventLine({kind:'game', sport:e.sport, opp:e.opp, time:e.time});
+  const usual = sp ? usualKind(sp, parseDate(e.date)) : null;
+  if(e.kind==='practice') return nm+' practice'+(e.time ? ' · '+fmtTime(e.time) : '')+(e.noTeam ? ', no team lift' : '');
+  const what = usual==='game' ? 'game' : usual==='practice' ? 'practice' : (e.noTeam ? 'team lift' : '');
+  return 'No '+nm.toLowerCase()+(what ? ' '+what : '')+(e.noTeam && what && what!=='team lift' ? ' or team lift' : '');
+}
+let schedShowPast = false;
+function renderSchedule(){
+  const el = document.getElementById('schedBlock');
+  if(!el) return;
+  const sports = activeSports();
+  if(!sports.length){
+    el.innerHTML = '<div class="block-title">Your games</div><p class="note" style="margin-top:0;">Add your sports in Settings first, then put your games in here and Ledger plans every week around them.</p>'+
+      '<div class="btnrow" style="margin-top:12px;"><button class="btn" onclick="go(\'settings\')">Add your sports</button></div>';
+    return;
+  }
+  const today = todayStr();
+  let h = '<div class="block-title">Your games<span class="side">The plan builds around these</span></div>';
+  sports.forEach(sp=>{
+    const id = sp.id, nm = sportLabel(id);
+    if(datedMode(id)){
+      const n = datedCount(id);
+      h += '<div class="sched-mode"><div class="sm-text"><b>'+escapeHtml(nm)+'</b> Only the game dates you enter count'+(n ? ' ('+n+' this season)' : '')+'.'+
+        (sp.practice.length ? ' Days without a game follow your practice days: '+daysWord(sp.practice)+'.' : '')+
+        (n ? '' : ' <span class="warn-text">None entered yet, so Ledger isn\'t steering around any games.</span>')+'</div>'+
+        '<button class="btn ghost small" onclick="setDatesMode(\''+id+'\',false)">Same days every week instead</button></div>';
+    } else {
+      const extra = datedCount(id);
+      h += '<div class="sched-mode"><div class="sm-text"><b>'+escapeHtml(nm)+'</b> '+(sp.games.length ? 'Games every '+daysWord(sp.games) : 'No regular game days set')+
+        (extra ? ', plus '+extra+' you entered' : '')+', '+seasonText(sp)+'.</div>'+
+        '<button class="btn ghost small" onclick="setDatesMode(\''+id+'\',true)">My games move around</button></div>';
+    }
+  });
+  h += '<div class="sched-add" data-enter="addGame"><div class="sched-h">Add a game</div><div class="row">'+
+    '<div class="field"><label for="sgDate">Date</label><input id="sgDate" type="date"></div>'+
+    (sports.length>1 ? '<div class="field"><label for="sgSport">Sport</label><select id="sgSport">'+sports.map(sp=>'<option value="'+sp.id+'">'+escapeHtml(sportLabel(sp.id))+'</option>').join('')+'</select></div>' : '')+
+    '<div class="field"><label for="sgOpp">Opponent</label><input id="sgOpp" type="text" maxlength="40" autocomplete="off" placeholder="Optional"></div>'+
+    '<div class="field"><label for="sgTime">Start time</label><input id="sgTime" type="time"></div>'+
+    '</div><div class="btnrow" style="margin-top:0;"><button class="btn" onclick="addGame()">Add game</button></div></div>';
+
+  const ids = sports.map(sp=>sp.id);
+  const all = schedList().filter(e=>ids.includes(e.sport));
+  const up = all.filter(e=>e.date>=today), past = all.filter(e=>e.date<today);
+  const games = up.filter(e=>e.kind==='game'), other = up.filter(e=>e.kind!=='game');
+  const row = e=>{
+    const d = parseDate(e.date), n = Math.round((d - parseDate(today))/864e5);
+    return '<div class="sched-row"><div class="sr-date">'+DAY_SHORT[d.getDay()]+'<b>'+d.getDate()+'</b>'+d.toLocaleDateString(undefined,{month:'short'})+'</div>'+
+      '<div class="sr-what">'+escapeHtml(overrideText(e))+'<div class="sr-sub">'+(n===0 ? 'Today' : n>0 ? (n===1 ? 'Tomorrow' : 'In '+n+' days') : (n===-1 ? 'Yesterday' : -n+' days ago'))+
+      (sportPhase(activeSports().find(s=>s.id===e.sport), d)!=='in' ? ' · outside your season dates' : '')+'</div></div>'+
+      '<div class="sr-act"><button class="wk-open" onclick="editSchedDay(\''+e.date+'\')">Edit</button><button class="wk-open" onclick="removeSched(\''+e.date+'\',\''+e.sport+'\')">Remove</button></div></div>';
+  };
+  h += '<div class="sched-h">Coming up</div>';
+  h += games.length ? '<div class="sched-list">'+games.map(row).join('')+'</div>'
+    : '<p class="note" style="margin-top:4px;">'+(sports.some(sp=>datedMode(sp.id)) ? 'No games entered yet. Add them as you get your schedule and the plan updates straight away.' : 'No extra games entered. Your usual game days are already in the plan.')+'</p>';
+  if(other.length) h += '<div class="sched-h">Other changes</div><div class="sched-list">'+other.map(row).join('')+'</div>';
+  if(past.length){
+    h += '<div class="btnrow" style="margin-top:10px;"><button class="btn ghost small" onclick="schedShowPast=!schedShowPast;renderSchedule()">'+(schedShowPast ? 'Hide past' : 'Show past ('+past.length+')')+'</button></div>';
+    if(schedShowPast) h += '<div class="sched-list">'+past.slice().reverse().map(row).join('')+'</div>';
+  }
+  h += '<p class="note">To move or cancel a practice, or take a day off, tap Change on that day in the week above, or on any day in Train.</p>';
+  el.innerHTML = h;
+}
+function editSchedDay(ds){ openTrain(ds); openDayEdit(ds, 'train'); }
+function addGame(){
+  const ds = val('sgDate');
+  if(!validIso(ds)){ toast('Pick the game date'); return; }
+  const sports = activeSports();
+  const id = sports.length>1 ? val('sgSport') : sports[0].id;
+  const sp = sports.find(s=>s.id===id);
+  if(!sp) return;
+  const opp = cleanOpp(val('sgOpp')), time = validTime(val('sgTime')) ? val('sgTime') : '';
+  const had = schedOn(ds, id);
+  const e = {date:ds, sport:id, kind:'game'};
+  if(opp) e.opp = opp;
+  if(time) e.time = time;
+  setSchedList(schedList().filter(x=>!(x.date===ds && x.sport===id)).concat([e]));
+  const d = parseDate(ds);
+  const msg = (had && had.kind==='game' ? 'Game updated: ' : 'Game added: ')+DAY_SHORT[d.getDay()]+' '+shortDate(ds);
+  renderEverything();
+  toast(msg);
+  const o = document.getElementById('sgOpp'); if(o) o.value = '';
+  const t = document.getElementById('sgTime'); if(t) t.value = '';
+  const s = document.getElementById('sgSport'); if(s) s.value = id;
+}
+function removeSched(ds, id){
+  setSchedList(schedList().filter(e=>!(e.date===ds && e.sport===id)));
+  renderEverything();
+  toast('Removed');
+}
+function setDatesMode(id, on){
+  const sp = profile.sports.find(s=>s.id===id);
+  if(!sp) return;
+  const set = new Set(profile.datedGames||[]);
+  const weekdays = sp.games.filter(w=>w>=1 && w<=5);
+  let msg;
+  if(on){
+    set.add(id);
+    /* on a weekday that used to be a game, a team without a game is usually practising */
+    const added = weekdays.filter(w=>!sp.practice.includes(w));
+    sp.practice = sp.practice.concat(added);
+    msg = sportLabel(id)+' now uses only the games you enter';
+  } else {
+    set.delete(id);
+    sp.practice = sp.practice.filter(w=>!sp.games.includes(w));
+    msg = sportLabel(id)+' games back to '+(sp.games.length ? 'every '+daysWord(sp.games) : 'your usual days');
+  }
+  profile.datedGames = [...set];
+  saveProfile();
+  loadSettingsForm();
+  renderEverything();
+  toast(msg);
+}
+/* merges a schedule from an invite link: the link's entries win on the same date and sport */
+function applyJoinSchedule(j){
+  const ids = j.map(s=>s.id);
+  const set = new Set((profile.datedGames||[]).filter(id=>!ids.includes(id)));
+  j.forEach(s=>{ if(s.dates) set.add(s.id); });
+  profile.datedGames = [...set];
+  const inc = (j.events||[]).map(e=>Object.assign({}, e));
+  const key = e=>e.date+'|'+e.sport, have = new Set(inc.map(key));
+  setSchedList(schedList().filter(e=>!have.has(key(e))).concat(inc));
 }
 
 /* ================= HOW YOU FEEL =================
@@ -4383,7 +4752,7 @@ function coachContext(){
   const now = new Date();
   L.push('Sports: '+(activeSports().map(sp=>{ const p = positionInfo(sp);
       return sportLabel(sp.id)+(p ? ', '+p.label : ', position not set')+', currently '+PHASES[sportPhase(sp, now)].label.toLowerCase()+
-        ', season '+sp.start+' to '+sp.end+' (month-day), games '+(sp.games.map(w=>DAY_SHORT[w]).join('/')||'none set')+
+        ', season '+sp.start+' to '+sp.end+' (month-day), games '+(datedMode(sp.id) ? 'on exact dates (listed below)' : (sp.games.map(w=>DAY_SHORT[w]).join('/')||'none set'))+
         ', practices '+(sp.practice.map(w=>DAY_SHORT[w]).join('/')||'none set')+
         (sp.team.length ? ', team lifts '+sp.team.map(w=>DAY_SHORT[w]).join('/')+(sp.teamYear ? ' all year' : ' in season') : ', no team lifts');
     }).join('; ') || 'none set')+'.');
@@ -4395,6 +4764,14 @@ function coachContext(){
   L.push('This week: '+weekDates(todayStr()).map(ds=>{ const p = dayPlan(ds);
       const bits = p.events.map(e=>eventLine(e)).concat(p.sessions.map(s=>(s.when ? s.when+' ' : '')+s.name));
       return DAY_SHORT[p.wd]+' '+(ds===todayStr() ? '(today) ' : '')+(bits.join(' + ') || 'rest'); }).join('; ')+'.');
+  const ahead = [], changes = [];
+  for(let i=0; i<42; i++){
+    const ds = isoLocal(addDays(parseDate(todayStr()), i)), d = parseDate(ds);
+    eventsOn(ds).forEach(e=>{ if(e.kind==='game') ahead.push(DAY_SHORT[d.getDay()]+' '+ds+': '+eventLine(e)); });
+    activeSports().forEach(sp=>{ const ov = schedOn(ds, sp.id); if(ov && ov.kind!=='game') changes.push(ds+': '+overrideText(ov)); });
+  }
+  if(ahead.length) L.push('Games in the next 6 weeks: '+ahead.slice(0, 14).join('; ')+'.');
+  if(changes.length) L.push('Changes to their usual week coming up: '+changes.slice(0, 10).join('; ')+'.');
   const todayPlan = dayPlan(todayStr()), feel = dayFeel(todayStr());
   if(feel && feel.checked){
     const r = feel.r;
@@ -4762,7 +5139,10 @@ function sportsEditorHtml(){
           '<div class="field"><label for="ss_'+id+'">Season starts</label><input id="ss_'+id+'" type="date" value="'+ys+'-'+sp.start+'" onchange="setSportMD(\''+id+'\',\'start\',this.value)"><div class="field-hint">First practice</div></div>'+
           '<div class="field"><label for="se_'+id+'">Season ends</label><input id="se_'+id+'" type="date" value="'+ye+'-'+sp.end+'" onchange="setSportMD(\''+id+'\',\'end\',this.value)"><div class="field-hint">Last game, playoffs included</div></div>'+
         '</div>'+
-        '<div class="field"><label>Games on</label>'+dayChipsEd(id+':games', sp.games)+'</div>'+
+        (datedMode(id)
+          ? '<div class="field"><label>Games</label><div class="field-hint" style="margin-top:0;">Exact dates: '+(function(n){ return n ? n+' entered for this season' : 'none entered yet'; })(datedCount(id))+'. Add and change them under Schedule.</div></div>'
+          : '<div class="field"><label>Games on</label>'+dayChipsEd(id+':games', sp.games)+
+              '<div class="field-hint">Games move around week to week? '+(editorHost==='onboard' ? 'After setup you can enter exact dates' : 'Enter exact dates')+' under Schedule.</div></div>')+
         '<div class="field"><label>Practices on</label>'+dayChipsEd(id+':practice', sp.practice)+'</div>'+
         '<div class="field"><label>Team lifts on</label>'+dayChipsEd(id+':team', sp.team)+
           '<div class="field-hint">Leave these empty if your team doesn\'t lift together. On team-lift days Ledger logs your coach\'s lift instead of adding its own.</div></div>'+
@@ -4844,6 +5224,7 @@ function commitDraft(){
   profile.liftDays = draft.liftDays.slice();
   profile.fieldDays = draft.fieldDays.slice();
   settings.equip = draft.equip || 'gym';
+  profile.datedGames = (profile.datedGames||[]).filter(id=>profile.sports.some(s=>s.id===id));
 }
 function renderEverything(){
   applyProfile();
@@ -5090,8 +5471,25 @@ function b64url(str){ return btoa(unescape(encodeURIComponent(str))).replace(/\+
 function unb64url(s){ s = String(s).replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s += '='; return decodeURIComponent(escape(atob(s))); }
 function teamSchedule(){
   const days = a => a.slice().sort((x,y)=>x-y);
-  return {v:1, s:activeSports().map(sp=>({id:sp.id, a:sp.start, b:sp.end, p:days(sp.practice), g:days(sp.games), t:days(sp.team), y:sp.teamYear ? 1 : 0}))};
+  const ids = activeSports().map(sp=>sp.id), today = todayStr();
+  /* upcoming games and schedule changes ride along: [date, sport, kind, opponent, time, no team lift] */
+  const e = schedList().filter(x=>ids.includes(x.sport) && x.date>=today).slice(0, 120)
+    .map(x=>[x.date, x.sport, x.kind, x.opp||'', x.time||'', x.noTeam ? 1 : 0]);
+  const o = {v:1, s:activeSports().map(sp=>{
+    const r = {id:sp.id, a:sp.start, b:sp.end, p:days(sp.practice), g:days(sp.games), t:days(sp.team), y:sp.teamYear ? 1 : 0};
+    if(datedMode(sp.id)) r.m = 1;
+    return r;
+  })};
+  if(e.length) o.e = e;
+  return o;
 }
+function sharedText(){
+  const u = upcomingShared(), g = u.filter(e=>e.kind==='game').length, o = u.length - g, bits = [];
+  if(g) bits.push(g+' upcoming game'+(g===1 ? '' : 's'));
+  if(o) bits.push(o+' schedule change'+(o===1 ? '' : 's'));
+  return bits.length ? ', plus '+listWords(bits) : '';
+}
+function upcomingShared(){ const ids = activeSports().map(sp=>sp.id), today = todayStr(); return schedList().filter(x=>ids.includes(x.sport) && x.date>=today); }
 function teamLink(){ return location.href.split('#')[0].split('?')[0]+'#join='+b64url(JSON.stringify(teamSchedule())); }
 /* anything that doesn't check out is ignored, so a mangled link can't break setup */
 function parseTeamLink(hash){
@@ -5107,22 +5505,41 @@ function parseTeamLink(hash){
       if(!x || !SPORTS[x.id] || out.some(y=>y.id===x.id) || !md(x.a) || !md(x.b)) return;
       const p = days(x.p), g = days(x.g), t = days(x.t);
       if(!p || !g || !t) return;
-      out.push({id:x.id, start:x.a, end:x.b, practice:p.filter(d=>!g.includes(d)), games:g, team:t.filter(d=>!g.includes(d)), teamYear:x.y===1});
+      /* with exact game dates the weekly game days don't apply, so practice can fall on them */
+      const dated = x.m===1;
+      out.push({id:x.id, start:x.a, end:x.b, practice:dated ? p : p.filter(d=>!g.includes(d)), games:g, team:dated ? t : t.filter(d=>!g.includes(d)), teamYear:x.y===1, dates:dated});
     });
-    return out.length ? out : null;
+    if(!out.length) return null;
+    const ev = [];
+    if(Array.isArray(o.e)) o.e.slice(0, 120).forEach(x=>{
+      if(!Array.isArray(x)) return;
+      const [date, id, kind, opp, time, nt] = x;
+      if(!validIso(date) || !out.some(s=>s.id===id) || !['game','practice','off'].includes(kind)) return;
+      if(ev.some(y=>y.date===date && y.sport===id)) return;
+      const e = {date, sport:id, kind};
+      if(kind==='game' && typeof opp==='string' && cleanOpp(opp)) e.opp = cleanOpp(opp);
+      if(kind!=='off' && validTime(time)) e.time = time;
+      if(kind!=='game' && nt===1) e.noTeam = true;
+      ev.push(e);
+    });
+    out.events = ev;
+    return out;
   }catch(e){ return null; }
 }
 function joinNames(list){ return listWords(list.map(s=>SPORTS[s.id].label.toLowerCase())); }
 function copySchedule(from, to){ JOIN_FIELDS.forEach(f=>{ to[f] = Array.isArray(from[f]) ? from[f].slice() : from[f]; }); }
 function applyJoinToDraft(j){
   j.forEach(s=>{ let sp = draftSport(s.id); if(!sp){ sp = newSport(s.id); draft.sports.push(sp); } copySchedule(s, sp); });
+  applyJoinSchedule(j);   /* game dates live on the profile, outside the draft, so they survive setup */
 }
 function applyJoinToProfile(j){
   j.forEach(s=>{ let sp = profile.sports.find(x=>x.id===s.id); if(!sp){ sp = newSport(s.id); profile.sports.push(sp); } copySchedule(s, sp); });
+  applyJoinSchedule(j);
   saveProfile();
   loadSettingsForm();
   renderEverything();
-  toast('Team schedule added'+(profile.sports.some(sp=>!sp.pos) ? '. Set your position in Settings' : ''));
+  const g = (j.events||[]).filter(e=>e.kind==='game').length;
+  toast('Team schedule added'+(g ? ', with '+g+' game date'+(g===1 ? '' : 's') : '')+(profile.sports.some(sp=>!sp.pos) ? '. Set your position in Settings' : ''));
 }
 function handleJoin(){
   const raw = (typeof location!=='undefined' && location.hash) || '';
@@ -5147,7 +5564,7 @@ function renderInvite(){
   el.hidden = false;
   el.innerHTML = '<div class="block-title">Invite teammates</div>'+
     '<p class="note" style="margin-top:0;">Send this link to teammates. When they open it, setup fills in your '+escapeHtml(joinNames(activeSports()))+
-    ' schedule: season dates and game, practice and team-lift days. It doesn\'t include your position, your numbers or anything you\'ve logged.</p>'+
+    ' schedule: season dates, game, practice and team-lift days'+sharedText()+'. It doesn\'t include your position, your numbers or anything you\'ve logged.</p>'+
     '<div class="invite-row"><input id="inviteLink" type="text" readonly aria-label="Invite link" value="'+escapeHtml(teamLink())+'" onclick="this.select()">'+
     '<button class="btn" onclick="shareInvite()">'+(navigator.share ? 'Share' : 'Copy')+'</button></div>'+
     '<p class="note">Teammates get the schedule saved above, so check the dates and days first. On iPhone, Ledger walks them through adding it to the home screen and pasting the invite.</p>';

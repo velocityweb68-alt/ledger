@@ -284,6 +284,28 @@
   .banner.calm strong{ color:var(--good); }
 
   /* ============ CHECK-IN (Today) ============ */
+  /* ============ QUICK LOGGING ============ */
+  .food-row{ display:grid; grid-template-columns:minmax(0,1fr) 150px; gap:10px; align-items:end; position:relative; }
+  .food-name{ position:static; }
+  .food-sugg{ position:absolute; left:0; right:0; top:100%; margin-top:4px; z-index:30; background:var(--bg-elev); border:1px solid var(--border); border-radius:var(--r-sm); box-shadow:0 10px 28px rgba(0,0,0,.14); overflow:hidden; }
+  .food-sugg button{ all:unset; box-sizing:border-box; cursor:pointer; display:flex; justify-content:space-between; gap:10px; width:100%; padding:11px 12px; border-bottom:1px solid var(--border-soft); font-size:14.5px; }
+  .food-sugg button:last-child{ border-bottom:none; }
+  .food-sugg button:hover, .food-sugg button:focus-visible{ background:var(--accent-soft); }
+  .fs-n{ font-weight:600; color:var(--text); min-width:0; }
+  .fs-c{ color:var(--text-faint); white-space:nowrap; font-size:13px; }
+  .food-qty .stepper button{ width:38px; }
+  .food-total{ font-size:13.5px; color:var(--text-dim); margin:-4px 0 12px; min-height:1px; }
+  .food-total:empty{ display:none; }
+  .chip-scroll{ display:flex; gap:8px; overflow-x:auto; width:100%; padding:2px 0 6px; scrollbar-width:none; -webkit-overflow-scrolling:touch; scroll-snap-type:x proximity; }
+  .chip-scroll::-webkit-scrollbar{ display:none; }
+  .chip-scroll .chip{ flex:none; scroll-snap-align:start; }
+  .qf-repeat{ width:100%; justify-content:flex-start; margin-bottom:4px; }
+  .qf-undo{ width:100%; font-size:14px; color:var(--text-dim); padding:4px 0 6px; }
+  .weigh-row{ display:grid; grid-template-columns:minmax(0,220px) auto; gap:10px; align-items:stretch; }
+  .weigh-done{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-size:14.5px; color:var(--text-dim); }
+  .weigh-done strong{ color:var(--text); font-size:16px; }
+  .fill-hint{ font-size:13.5px; color:var(--text-dim); background:var(--bg-elev2); border-radius:var(--r-sm); padding:10px 12px; margin:0 0 12px; line-height:1.45; }
+  @media (max-width:420px){ .food-row{ grid-template-columns:minmax(0,1fr) 128px; } .food-qty .stepper button{ width:34px; } }
   .macro-inputs{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
   .macro-inputs .field{ margin-bottom:12px; }
   .steps-head{ display:flex; align-items:baseline; gap:8px; margin-bottom:8px; }
@@ -742,18 +764,32 @@
         <div id="planToday"></div>
       </div>
 
+      <div class="block" id="weighBlock">
+        <div class="block-title">Weigh-in<span class="side" id="weighSide"></span></div>
+        <div id="weighToday"></div>
+      </div>
+
       <div class="block">
         <div class="block-title">Log food</div>
         <div class="chips" id="recentChips"></div>
         <div data-enter="addFood">
-          <div class="field"><label for="foodName">Food</label><input id="foodName" type="text" placeholder="e.g. chicken breast, 8 oz" autocomplete="off"></div>
-          <div class="macro-inputs">
+          <div class="food-row">
+            <div class="field food-name"><label for="foodName">Food</label>
+              <input id="foodName" type="text" placeholder="Search: rice, eggs, pizza…" autocomplete="off" role="combobox" aria-controls="foodSugg" aria-autocomplete="list" oninput="foodSuggest()" onfocus="foodSuggest()" onblur="hideFoodSugg()">
+              <div class="food-sugg" id="foodSugg" role="listbox" hidden></div></div>
+            <div class="field food-qty"><label for="foodQty">Servings</label><div class="stepper">
+              <button type="button" aria-label="Fewer servings" onclick="stepFoodQty(-0.5)">−</button>
+              <input id="foodQty" type="number" inputmode="decimal" min="0.5" step="0.5" value="1" oninput="foodTotal()">
+              <button type="button" aria-label="More servings" onclick="stepFoodQty(0.5)">+</button></div></div>
+          </div>
+          <div class="macro-inputs" oninput="foodTotal()">
             <div class="field"><label for="foodCal">Calories</label><input id="foodCal" type="number" inputmode="numeric" min="0"></div>
             <div class="field"><label for="foodP">Protein (g)</label><input id="foodP" type="number" inputmode="decimal" min="0"></div>
             <div class="field"><label for="foodC">Carbs (g)</label><input id="foodC" type="number" inputmode="decimal" min="0"></div>
             <div class="field"><label for="foodF">Fat (g)</label><input id="foodF" type="number" inputmode="decimal" min="0"></div>
           </div>
         </div>
+        <p class="food-total" id="foodTotal"></p>
         <div class="btnrow">
           <button class="btn" onclick="addFood()">Add food</button>
           <button class="btn ghost" id="scanBtn" hidden onclick="pickMealPhoto()">Estimate from a photo</button>
@@ -1664,16 +1700,8 @@ function renderToday(){
     }).join('');
   }
 
-  /* most recent distinct foods first, one tap to log again */
-  const allNames = foodLog.map(f=>f.name);
-  const names = [...new Set(allNames.slice().reverse())].slice(0,8);
-  document.getElementById('recentChips').innerHTML = names.length
-    ? '<span class="chips-label">Tap to log again</span>'+names.map(n=>{
-        const i = allNames.lastIndexOf(n);
-        return '<button class="chip" onclick="quickAddIdx('+i+')">'+escapeHtml(n)+
-               ' <span class="cal">'+Math.round(foodLog[i].cal)+'</span></button>';
-      }).join('')
-    : '';
+  document.getElementById('recentChips').innerHTML = quickFoodHtml();
+  renderTodayWeigh();
 
   renderStreak();
   renderSteps();
@@ -1694,21 +1722,29 @@ function addFood(){
   const p = Number(document.getElementById('foodP').value)||0;
   const c = Number(document.getElementById('foodC').value)||0;
   const f = Number(document.getElementById('foodF').value)||0;
-  if(!name || cal<=0) return;
-  foodLog.push({date:todayStr(), name, cal, p, c, f});
+  if(!name){ toast('Name the food'); return; }
+  if(cal<=0){ toast('Add the calories, or pick a food from the list'); return; }
+  const q = foodQty(), r = v => Math.round(v*q*10)/10;
+  const label = q!==1 ? name+' × '+fmtNum(q, q%1 ? 1 : 0) : name;
+  foodLog.push({date:todayStr(), name:label, cal:Math.round(cal*q), p:r(p), c:r(c), f:r(f)});
   LS.set('ledger_food', foodLog);
   ['foodName','foodCal','foodP','foodC','foodF'].forEach(id=>document.getElementById(id).value='');
+  const qe = document.getElementById('foodQty'); if(qe) qe.value = 1;
+  foodPicked = null; foodUndo = null; foodTotal();
+  const box = document.getElementById('foodSugg'); if(box) box.hidden = true;
   renderToday();
-  toast('Added '+name);
+  toast('Added '+label);
 }
 function quickAddIdx(i){ const item = foodLog[i]; if(item) quickAdd(item); }
 function quickAdd(item){
+  foodUndo = null;
   foodLog.push({date:todayStr(), name:item.name, cal:item.cal, p:item.p, c:item.c, f:item.f});
   LS.set('ledger_food', foodLog);
   renderToday();
   toast('Added '+item.name);
 }
 function deleteFood(idx){
+  foodUndo = null;
   foodLog.splice(idx,1);
   LS.set('ledger_food', foodLog);
   renderToday();
@@ -3073,6 +3109,190 @@ function renderIntakeChart(){
   sumEl.textContent = s;
 }
 
+/* ================= QUICK LOGGING =================
+   The point is ten seconds a day: search a food instead of typing four numbers, repeat
+   yesterday in one tap, weigh in from Today, and practices remember your usual numbers. */
+
+/* Typical values per serving for foods athletes eat most. Brands differ: the label wins when there is one.
+   [name with serving, calories, protein g, carbs g, fat g] */
+const FOODS = [
+  ['Chicken breast, cooked, 6 oz',280,53,0,6], ['Chicken thighs, cooked, 2 boneless',270,37,0,12],
+  ['Ground beef 90/10, cooked, 4 oz',245,30,0,13], ['Ground beef 80/20, cooked, 4 oz',305,31,0,20],
+  ['Steak, sirloin, cooked, 6 oz',320,50,0,12], ['Pork chop, cooked, 6 oz',330,47,0,15],
+  ['Salmon, cooked, 6 oz',350,37,0,21], ['Tilapia, cooked, 6 oz',220,45,0,5], ['Shrimp, cooked, 4 oz',110,27,0,1],
+  ['Tuna, canned in water, 1 can',120,26,0,1], ['Turkey deli meat, 3 oz',80,15,2,1], ['Bacon, 3 slices',130,9,0,10],
+  ['Eggs, 1 large',70,6,0,5], ['Eggs, 3 large',215,19,1,14], ['Egg whites, 1 cup',125,26,2,0],
+  ['Whey protein, 1 scoop',120,24,3,2], ['Protein shake, ready to drink, 11 oz',160,30,5,3], ['Protein bar',210,20,23,7],
+  ['Greek yogurt, plain nonfat, 1 cup',130,23,9,0], ['Greek yogurt cup, flavored, 5.3 oz',130,12,16,2],
+  ['Milk, 2%, 1 cup',120,8,12,5], ['Milk, whole, 1 cup',150,8,12,8], ['Chocolate milk, low-fat, 1 cup',180,8,28,3],
+  ['Cottage cheese, 2%, 1 cup',185,24,10,5], ['String cheese, 1 stick',80,7,1,5], ['Cheddar cheese, 1 oz',115,7,0,9],
+  ['American cheese, 1 slice',60,3,1,5],
+  ['White rice, cooked, 1 cup',205,4,45,0], ['Brown rice, cooked, 1 cup',220,5,46,2], ['Pasta, cooked, 1 cup',220,8,43,1],
+  ['Oatmeal, 1/2 cup dry oats',150,5,27,3], ['Bread, 1 slice',80,4,14,1], ['Bagel, plain',280,11,55,2],
+  ['English muffin',130,5,25,1], ['Flour tortilla, 10 in',210,6,36,5], ['Corn tortillas, 2',105,3,22,1],
+  ['Potato, baked, medium',160,4,37,0], ['Sweet potato, baked, medium',105,2,24,0], ['French fries, medium, fast food',320,5,43,15],
+  ['Cereal, 1.5 cups, with 1 cup 2% milk',270,13,42,8], ['Granola bars, 2',190,4,29,7], ['Pancakes, 3 (4 in)',250,7,40,7],
+  ['Maple syrup, 2 tbsp',105,0,27,0], ['Waffles, frozen, 2',180,4,29,6], ['Pretzels, 1 oz',110,3,23,1],
+  ['Ramen, instant, 1 pack',380,10,52,14], ['Rice cakes, 2',70,2,15,0], ['Black beans, 1/2 cup',115,8,20,0],
+  ['Honey, 1 tbsp',65,0,17,0], ['Mac and cheese, boxed, 1 cup',350,10,48,13],
+  ['Banana, medium',105,1,27,0], ['Apple, medium',95,0,25,0], ['Orange',60,1,15,0], ['Grapes, 1 cup',105,1,27,0],
+  ['Blueberries, 1 cup',85,1,21,0], ['Strawberries, 1 cup',50,1,12,0], ['Orange juice, 1 cup',110,2,26,0],
+  ['Broccoli, cooked, 1 cup',55,4,11,1], ['Green beans, cooked, 1 cup',45,2,10,0], ['Salad, 2 cups greens and veggies',35,2,7,0],
+  ['Avocado, half',160,2,9,15],
+  ['Peanut butter, 2 tbsp',190,7,8,16], ['Almonds, 1 oz',165,6,6,14], ['Trail mix, 1/4 cup',175,5,16,11],
+  ['Olive oil, 1 tbsp',120,0,0,14], ['Butter, 1 tbsp',100,0,0,12], ['Ranch dressing, 2 tbsp',130,0,2,14],
+  ['Cream cheese, 2 tbsp',100,2,2,10], ['Hummus, 2 tbsp',70,2,4,5],
+  ['PB&J sandwich',400,15,49,18], ['Turkey and cheese sandwich',360,30,30,12], ['Cheese quesadilla, 10 in',440,20,37,23],
+  ['Hamburger with bun, 4 oz patty',350,26,22,17], ['Spaghetti with meat sauce, 2 cups',520,28,75,11],
+  ['Burrito bowl: chicken, rice, beans, cheese, salsa',655,50,67,21], ['Cheese pizza, 1 large slice',285,12,36,10],
+  ['Pepperoni pizza, 1 large slice',315,13,36,13], ['Cheeseburger, fast food',300,15,32,13],
+  ['Double cheeseburger, fast food',450,25,34,24], ['Fried chicken sandwich, fast food',450,28,45,18],
+  ['Chicken nuggets, 10, fast food',420,23,26,24],
+  ['Sports drink, 20 oz',140,0,36,0], ['Soda, 12 oz can',140,0,39,0]
+].map(([name, cal, p, c, f])=>({name, cal, p, c, f, typical:true}));
+
+/* your own foods first (most eaten in the last six weeks), then the typical list */
+function myFoods(){
+  const cut = isoLocal(addDays(parseDate(todayStr()), -45)), by = {};
+  foodLog.forEach((e, i)=>{
+    const k = e.name.toLowerCase();
+    const o = by[k] || (by[k] = {n:0, last:-1, item:null});
+    if(e.date>=cut) o.n++;
+    if(i>o.last){ o.last = i; o.item = e; }
+  });
+  return Object.values(by).sort((a,b)=> (b.n-a.n) || (b.last-a.last)).map(o=>o.item);
+}
+function foodMatches(q, limit){
+  const toks = String(q||'').toLowerCase().split(/[^a-z0-9&%/]+/).filter(Boolean);
+  if(!toks.length) return [];
+  const hit = name => { const words = name.toLowerCase().split(/[^a-z0-9&%/]+/); return toks.every(t=>words.some(w=>w.startsWith(t))); };
+  const out = [], seen = new Set();
+  myFoods().concat(FOODS).forEach(f=>{
+    const k = f.name.toLowerCase();
+    if(out.length>=limit || seen.has(k) || !hit(f.name)) return;
+    seen.add(k); out.push(f);
+  });
+  return out;
+}
+let foodSuggList = [], foodPicked = null;
+function foodSuggest(){
+  const box = document.getElementById('foodSugg'), q = val('foodName');
+  if(!box) return;
+  if(foodPicked && q!==foodPicked.name) foodPicked = null;
+  foodSuggList = q.trim().length>=2 ? foodMatches(q, 6) : [];
+  box.hidden = !foodSuggList.length;
+  box.innerHTML = foodSuggList.map((f, i)=>'<button type="button" role="option" onmousedown="event.preventDefault()" onclick="pickFood('+i+')">'+
+    '<span class="fs-n">'+escapeHtml(f.name)+'</span><span class="fs-c">'+Math.round(f.cal)+' cal'+(f.typical ? '' : ' · yours')+'</span></button>').join('');
+}
+function pickFood(i){
+  const f = foodSuggList[i];
+  if(!f) return;
+  foodPicked = f;
+  const set = (id, v) => { const el = document.getElementById(id); if(el) el.value = v; };
+  set('foodName', f.name); set('foodCal', Math.round(f.cal)); set('foodP', Math.round(f.p)); set('foodC', Math.round(f.c)); set('foodF', Math.round(f.f));
+  const box = document.getElementById('foodSugg'); if(box){ box.hidden = true; box.innerHTML = ''; }
+  foodTotal();
+}
+function hideFoodSugg(){ setTimeout(()=>{ const box = document.getElementById('foodSugg'); if(box) box.hidden = true; }, 150); }
+function foodQty(){ const q = Number(val('foodQty')); return q>0 ? Math.min(20, q) : 1; }
+function stepFoodQty(d){
+  const el = document.getElementById('foodQty');
+  if(!el) return;
+  el.value = Math.max(0.5, Math.min(20, Math.round(((Number(el.value)||1) + d)*2)/2));
+  foodTotal();
+}
+function foodTotal(){
+  const el = document.getElementById('foodTotal');
+  if(!el) return;
+  const q = foodQty(), cal = Number(val('foodCal'))||0;
+  if(!cal){ el.textContent = ''; return; }
+  const g = id => Math.round((Number(val(id))||0)*q);
+  el.innerHTML = (q!==1 ? fmtNum(q, 1)+' servings: ' : 'Adds ')+'<strong>'+Math.round(cal*q).toLocaleString()+' cal</strong>, '+g('foodP')+' g protein, '+g('foodC')+' g carbs, '+g('foodF')+' g fat'+
+    (foodPicked && foodPicked.typical ? '. Typical values; use the label if you have it.' : '.');
+}
+
+/* ---- one tap: everything you ate yesterday ---- */
+let foodUndo = null;   /* {items, msg} after a bulk add, until the next change */
+function yesterdayFoods(){ const y = isoLocal(addDays(parseDate(todayStr()), -1)); return foodLog.filter(f=>f.date===y); }
+function repeatYesterday(){
+  const items = yesterdayFoods().map(f=>({date:todayStr(), name:f.name, cal:f.cal, p:f.p, c:f.c, f:f.f}));
+  if(!items.length) return;
+  items.forEach(x=>foodLog.push(x));
+  LS.set('ledger_food', foodLog);
+  foodUndo = {items, msg:'Added yesterday\'s '+items.length+' item'+(items.length===1 ? '' : 's')+'.'};
+  renderToday();
+  toast(foodUndo.msg);
+}
+function undoFood(){
+  if(!foodUndo) return;
+  const set = new Set(foodUndo.items);
+  foodLog = foodLog.filter(x=>!set.has(x));
+  LS.set('ledger_food', foodLog);
+  foodUndo = null;
+  renderToday();
+  toast('Undone');
+}
+/* the chips above the food form: repeat yesterday, then the foods you eat most */
+function quickFoodHtml(){
+  const today = foodLog.filter(f=>f.date===todayStr()), y = yesterdayFoods(), h = [];
+  if(foodUndo) h.push('<div class="qf-undo">'+escapeHtml(foodUndo.msg)+' <button class="linkbtn" onclick="undoFood()">Undo</button></div>');
+  else if(!today.length && y.length){
+    const cal = y.reduce((a,f)=>a+Number(f.cal||0), 0);
+    h.push('<button class="btn ghost small qf-repeat" onclick="repeatYesterday()">Same as yesterday: '+y.length+' item'+(y.length===1 ? '' : 's')+', '+Math.round(cal).toLocaleString()+' cal</button>');
+  }
+  const mine = myFoods().slice(0, 10);
+  if(mine.length) h.push('<span class="chips-label">Your usual foods. Tap to add'+(mine.length>3 ? ', swipe for more' : '')+'</span><div class="chip-scroll">'+mine.map(f=>{
+    const i = foodLog.lastIndexOf(f);
+    return '<button class="chip" onclick="quickAddIdx('+i+')">'+escapeHtml(f.name)+' <span class="cal">'+Math.round(f.cal)+'</span></button>';
+  }).join('')+'</div>');
+  else h.push('<span class="chips-label">Start typing a food: common ones fill in their calories and macros for you.</span>');
+  return h.join('');
+}
+
+/* ---- weigh-in, right on Today ---- */
+function weighStep(){ return profile.units==='metric' ? 0.1 : 0.2; }
+function renderTodayWeigh(){
+  const el = document.getElementById('weighToday');
+  if(!el) return;
+  const t = todayStr(), w = weightLog.find(x=>x.date===t), last = weightLog.length ? weightLog[weightLog.length-1] : null, u = unitW();
+  const side = document.getElementById('weighSide');
+  if(w){
+    const avg = rollingAvg(7);
+    el.innerHTML = '<div class="weigh-done"><span><strong>'+fmtNum(w.weight, 1)+' '+u+'</strong> this morning'+(avg!=null ? '. 7-day average '+fmtNum(avg, 1) : '')+'.</span>'+
+      '<button class="linkbtn" onclick="go(\'weight\')">Trend</button></div>';
+    if(side) side.textContent = 'Done';
+    return;
+  }
+  if(side) side.textContent = last ? 'Last: '+fmtNum(last.weight, 1)+' '+u+', '+shortDate(last.date) : '';
+  const start = last ? last.weight : (profile.weight || '');
+  el.innerHTML = '<div class="weigh-row" data-enter="quickWeigh"><div class="stepper">'+
+      '<button type="button" aria-label="Lighter" onclick="stepInput(\'weighVal\',-'+weighStep()+',\''+start+'\')">−</button>'+
+      '<input id="weighVal" type="number" inputmode="decimal" min="0" step="any" aria-label="Weight in '+u+'" value="'+(start!=='' ? Math.round(start*10)/10 : '')+'">'+
+      '<button type="button" aria-label="Heavier" onclick="stepInput(\'weighVal\','+weighStep()+',\''+start+'\')">+</button></div>'+
+      '<button class="btn" onclick="quickWeigh()">Save</button></div>'+
+    '<p class="note">Same scale, first thing in the morning, after the bathroom. Starts at your last weigh-in, so most days it\'s a tap or two.</p>';
+}
+function quickWeigh(){
+  const v = Number(val('weighVal'));
+  if(!(v>0) || v>1000){ toast('Enter your weight'); return; }
+  const t = todayStr();
+  weightLog = weightLog.filter(w=>w.date!==t);
+  weightLog.push({date:t, weight:Math.round(v*10)/10, bf:null});
+  weightLog.sort((a,b)=>a.date.localeCompare(b.date));
+  LS.set('ledger_weight', weightLog);
+  checkAdjustment();
+  renderTodayWeigh(); renderWeight(); renderWeightChart(); renderRecomp(); renderStreak();
+  toast('Weigh-in saved');
+}
+
+/* ---- practices and games remember your usual minutes and effort ---- */
+function usualLoad(kind, sport){
+  const past = loadLog.filter(e=>e.kind===kind && e.sport===sport).slice(-5);
+  const med = a => { const s = a.slice().sort((x,y)=>x-y); return s[Math.floor(s.length/2)]; };
+  if(!past.length) return {min: kind==='game' ? 60 : 90, rpe: kind==='game' ? 9 : 7};
+  return {min:med(past.map(e=>e.min)), rpe:med(past.map(e=>e.rpe))};
+}
+
 /* ================= TODAY: STEPS ================= */
 function renderStepsChart(){
   const dates = lastNDates(30);
@@ -3414,6 +3634,35 @@ function stepperHtml(id, label, step, start, value, mode){
   '</div></div>';
 }
 function toggleTick(btn){ btn.setAttribute('aria-pressed', String(btn.getAttribute('aria-pressed')!=='true')); }
+/* "did it as written": every empty reps box gets its target, every drill a tick, every set "solid".
+   Anything already typed stays, and lifts with no weight yet are left for the athlete. */
+function hitTargets(si, jump){
+  const sess = trainSessions[si];
+  if(!sess) return;
+  let filled = 0, needW = 0;
+  sess.items.forEach((it, ii)=>{
+    const id = 's'+si+'_'+ii;
+    if(it.bonus) return;
+    if(it.mode==='done'){
+      const t = document.getElementById(id+'_t');
+      if(t && t.getAttribute('aria-pressed')!=='true'){ t.setAttribute('aria-pressed', 'true'); filled++; }
+      return;
+    }
+    const w = document.getElementById(id+'_w'), r = document.getElementById(id+'_r'), fv = document.getElementById(id+'_f');
+    if(it.mode==='load' && w && !(Number(w.value)>0)){ needW++; return; }
+    const st = exState[it.n];
+    const target = Math.min(it.max, Math.max(it.min, (st && st.nextReps) || it.min));
+    if(r && r.value===''){ r.value = target; filled++; }
+    if(fv && fv.value===''){
+      fv.value = 'solid';
+      const pick = fv.parentNode && fv.parentNode.querySelectorAll ? fv.parentNode.querySelectorAll('button') : [];
+      pick.forEach(b=>b.setAttribute('aria-checked', String(b.getAttribute('data-v')==='solid')));
+    }
+  });
+  toast(needW ? 'Filled in. Add a weight for '+needW+' first-time lift'+(needW===1 ? '' : 's')+', then log it'
+              : filled ? 'Filled in. Change anything you missed, then log it' : 'Everything is already filled in');
+  if(jump){ const b = document.getElementById('logbtn'+si); if(b && b.scrollIntoView) b.scrollIntoView({block:'center', behavior:'smooth'}); }
+}
 
 /* how the last set felt: feeds the next target */
 const SET_FEEL = [['easy','Easy','3+ left'],['solid','Solid','1-2 left'],['max','All-out','0 left']];
@@ -3496,6 +3745,8 @@ function sessionCardHtml(ds, s, si, f){
   if(sess.kind==='addon') h += '<p class="note" style="margin:0 0 12px;">Covers what your week is missing: '+
     sess.covers.map(p=>(COVER.find(c=>c[0]===p)||[p,p])[1].toLowerCase()).join(', ')+'.</p>';
   if(adj.changes.length) h += '<div class="adj'+(f && f.lvl===3 ? ' good' : '')+'"><strong>'+escapeHtml(feelHeadline(f))+'</strong>'+changesHtml(adj.changes)+'</div>';
+  const fillable = sess.items.some(i=>i.mode!=='done' || !i.bonus);
+  if(fillable) h += '<div class="fill-hint">Did it all as written? <button class="linkbtn" onclick="hitTargets('+si+', true)">Fill in every target</button>, fix anything you missed, then log it.</div>';
   let lastBlock = '';
   sess.items.forEach((it, ii)=>{
     const b = BLOCK_OF[it.slot] || 'Work';
@@ -3506,7 +3757,8 @@ function sessionCardHtml(ds, s, si, f){
       '<div class="field"><label for="s'+si+'_rpe">How hard, 1-10</label><input id="s'+si+'_rpe" type="number" inputmode="numeric" min="1" max="10" value="7"></div>'+
       '<div class="field"><label for="s'+si+'_min">Minutes</label><input id="s'+si+'_min" type="number" inputmode="numeric" min="0" value="'+sess.minutes+'"></div>'+
     '</div>'+
-    '<div class="btnrow" style="margin-top:12px;"><button class="btn" onclick="logPlannedSession('+si+')">Log '+(sess.kind==='addon' ? 'add-on' : 'this session')+'</button></div>'+
+    '<div class="btnrow" style="margin-top:12px;"><button class="btn" id="logbtn'+si+'" onclick="logPlannedSession('+si+')">Log '+(sess.kind==='addon' ? 'add-on' : 'this session')+'</button>'+
+      '<button class="btn ghost" onclick="hitTargets('+si+')">Fill in every target</button></div>'+
     (sess.items.some(i=>i.mode==='load' || i.mode==='reps')
       ? '<p class="note">Enter the weight, the reps on your last set, and how that set felt. Top of the range moves the weight up next time: two steps if it was easy, none if it was all-out. Fall short twice and it backs off.</p>'
       : '<p class="note">Tick what you did. Speed work only counts at full effort with full rest, so stop when you slow down.</p>')+
@@ -3521,9 +3773,10 @@ function eventLine(ev){
 function quickLogHtml(ds, kind, sport, pre){
   const done = loadLog.find(e=>e.date===ds && e.kind===kind && e.sport===sport);
   if(done) return '<div class="pi-sub"><span class="tag done">Logged</span> '+done.min+' min at '+done.rpe+'/10</div>';
+  const us = usualLoad(kind, sport);
   return '<div class="quick-log" data-enter="">'+
-    '<div class="field"><label for="'+pre+'min">Minutes</label><input id="'+pre+'min" type="number" inputmode="numeric" min="0" value="'+(kind==='game' ? 60 : 90)+'"></div>'+
-    '<div class="field"><label for="'+pre+'rpe">How hard, 1-10</label><input id="'+pre+'rpe" type="number" inputmode="numeric" min="1" max="10" value="'+(kind==='game' ? 9 : 7)+'"></div>'+
+    '<div class="field"><label for="'+pre+'min">Minutes</label><input id="'+pre+'min" type="number" inputmode="numeric" min="0" value="'+us.min+'"></div>'+
+    '<div class="field"><label for="'+pre+'rpe">How hard, 1-10</label><input id="'+pre+'rpe" type="number" inputmode="numeric" min="1" max="10" value="'+us.rpe+'"></div>'+
     '<button class="btn small" onclick="saveQuickLog(\''+ds+'\',\''+kind+'\',\''+sport+'\',\''+pre+'\')">Save</button></div>';
 }
 function saveQuickLog(ds, kind, sport, pre){
@@ -3681,8 +3934,9 @@ function teamRowHtml(i, e){
     '<input data-f="w" type="number" inputmode="decimal" min="0" placeholder="'+unitW()+'" aria-label="Weight" value="'+(e.w||'')+'">'+
     '<button type="button" class="del" aria-label="Remove row" onclick="this.parentNode.remove()">×</button></div>';
 }
-function lastTeamLift(ds){
-  return sessionLog.filter(s=>s.kind==='team' && s.date<ds).slice(-1)[0] || null;
+function lastTeamLift(ds, sameDay){
+  const wd = parseDate(ds).getDay();
+  return sessionLog.filter(s=>s.kind==='team' && s.date<ds && (!sameDay || parseDate(s.date).getDay()===wd)).slice(-1)[0] || null;
 }
 function teamCardHtml(ds, sport){
   const logged = sessionLog.filter(s=>s.date===ds && s.kind==='team');
@@ -3695,16 +3949,19 @@ function teamCardHtml(ds, sport){
     });
     return h + '</div>';
   }
-  const prev = lastTeamLift(ds);
+  const prev = lastTeamLift(ds), same = lastTeamLift(ds, true);
+  /* teams repeat the same lift on the same weekday, so last Monday's is the best starting point for this Monday */
+  const pre = same && same.entries && same.entries.length ? same : null;
   h += '<datalist id="exList">'+EXERCISES.filter(e=>e.k==='lift' || e.k==='power' || e.k==='prehab').map(e=>'<option value="'+escapeHtml(e.n)+'">').join('')+'</datalist>'+
-    '<p class="note" style="margin:0 0 12px;">Log what you actually did. Ledger counts it toward the week and adds a short add-on for anything the team lift skipped.</p>'+
+    (pre ? '<div class="adj good" style="margin:0 0 12px;">Filled in from your '+DAY_SHORT[parseDate(pre.date).getDay()]+' '+shortDate(pre.date)+' team lift. Change anything that was different, then save.</div>'
+         : '<p class="note" style="margin:0 0 12px;">Log what you actually did. Ledger counts it toward the week and adds a short add-on for anything the team lift skipped.</p>')+
     '<div id="teamForm"><div class="tl-head"><span>Exercise</span><span>Sets</span><span>Reps</span><span>'+unitW()+'</span><span></span></div>'+
-    '<div id="teamRows">'+Array.from({length:teamRowsN}, (_,i)=>teamRowHtml(i)).join('')+'</div>'+
+    '<div id="teamRows">'+(pre ? pre.entries.map((e,i)=>teamRowHtml(i, e)).join('') : Array.from({length:teamRowsN}, (_,i)=>teamRowHtml(i)).join(''))+'</div>'+
     '<div class="btnrow" style="margin:6px 0 4px;"><button class="btn ghost small" onclick="addTeamRow()">Add exercise</button>'+
-      (prev ? '<button class="btn ghost small" onclick="copyLastTeam(\''+ds+'\')">Copy last team lift</button>' : '')+'</div>'+
+      (prev && prev!==pre ? '<button class="btn ghost small" onclick="copyLastTeam(\''+ds+'\')">Copy last team lift</button>' : '')+'</div>'+
     '<label class="check-line"><input type="checkbox" id="teamCut"> The session got cut short</label>'+
-    '<div class="log-foot"><div class="field"><label for="teamRpe">How hard, 1-10</label><input id="teamRpe" type="number" inputmode="numeric" min="1" max="10" value="7"></div>'+
-      '<div class="field"><label for="teamMin">Minutes</label><input id="teamMin" type="number" inputmode="numeric" min="0" value="60"></div></div>'+
+    '<div class="log-foot"><div class="field"><label for="teamRpe">How hard, 1-10</label><input id="teamRpe" type="number" inputmode="numeric" min="1" max="10" value="'+(pre ? pre.rpe : 7)+'"></div>'+
+      '<div class="field"><label for="teamMin">Minutes</label><input id="teamMin" type="number" inputmode="numeric" min="0" value="'+(pre ? pre.min : 60)+'"></div></div>'+
     '<div class="btnrow" style="margin-top:12px;"><button class="btn" onclick="saveTeamLift(\''+ds+'\',\''+sport+'\')">Save team lift</button></div></div>';
   return h + '</div>';
 }

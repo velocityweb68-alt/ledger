@@ -1167,6 +1167,9 @@ const EXERCISES = [
   {n:'Ground-to-Sprint',g:'Legs',s:'agility',e:'both',inc:0,k:'speed',p:'agility',cues:['Lie face down with your hands under your shoulders.','On a call, pop up as fast as you can and sprint 10 metres.','Walk back and repeat. Rugby asks you to get off the ground and back into the line over and over, so train it.']},
 
   /* --- Conditioning --- */
+  {n:'Court Sprints',g:'Full',s:'cond',e:'both',inc:0,k:'cond',p:'cond',cues:['Start on the baseline. Sprint to the near free-throw line, touch it and sprint back; then half court and back; the far free-throw line and back; the far baseline and back. That is one rep, about 28 to 32 seconds.','Touch each line with your hand, plant your outside foot and stay low through the turn. Do not round it off.','Rest 60 to 90 seconds, about a timeout, then go again. If your time drops by more than 3 seconds, stop the set.']},
+  {n:'Defensive Slide to Sprint',g:'Legs',s:'agility',e:'both',inc:0,k:'speed',p:'agility',cues:['Start in a defensive stance: feet wider than your shoulders, hips back, chest up, hands active.','Slide three hard steps to one side without crossing your feet or letting them touch.','On the third step, open your hips, cross over and sprint 10 yards. Walk back and go the other way.']},
+  {n:'Drop Landing',g:'Legs',s:'plyo',t:'c',e:'both',inc:0,k:'plyo',p:'land',cues:['Stand on a box 12 to 18 inches high and step off it. Do not jump.','Land on both feet at once, soft and quiet: knees pushed out over your toes, hips back, chest up.','Freeze for two seconds. If your knees cave in toward each other, use a lower box until they stop.']},
   {n:'Play-Pace Sprints',g:'Full',s:'cond',e:'both',inc:0,k:'cond',p:'cond',cues:['Sprint the distance for your position: 10 to 15 yards for linemen, 20 for linebackers and ends, 30 to 40 for skill players.','Rest 25 to 30 seconds, about the time between plays, then go again.','Every rep should be close to full speed. If you slow down badly, cut the reps instead of jogging them.']},
   {n:'Rugby Repeat Efforts',g:'Full',s:'cond',e:'both',inc:0,k:'cond',p:'cond',cues:['Sprint 20 metres, drop to your chest and get up, then sprint 20 metres back. That is one round.','Rest 30 to 45 seconds between rounds.','Keep the get-ups fast and the sprints honest. This is what the last 20 minutes of a game feel like.']},
   {n:'Tempo Runs',g:'Full',s:'tempo',e:'both',inc:0,k:'cond',p:'cond',cues:['Run 100 yards at about 70 percent effort: smooth and relaxed, not a sprint.','Walk 50 yards back to recover, then go again.','You should be able to talk in short sentences during the walk. This builds fitness without beating up your legs.']},
@@ -1214,6 +1217,9 @@ const SPORTS = {
     cond:'Play-Pace Sprints',
     tests:[{n:'40 Yard Dash',u:'sec'},{n:'10 Yard Split',u:'sec'},{n:'5-10-5 Shuttle',u:'sec'},{n:'3 Cone Drill',u:'sec'},
            {n:'Vertical Jump',u:'len'},{n:'Broad Jump',u:'len'}]},
+  basketball:{label:'Basketball', court:true, positions:[['PG','Point guard','skill'],['SG','Shooting guard / wing','skill'],['F','Forward','mid'],['C','Center / post','big']],
+    start:'11-15', end:'02-28', practice:[1,3,4], games:[2,5], team:[], cond:'Court Sprints',
+    tests:[{n:'Vertical Jump',u:'len'},{n:'Approach Vertical',u:'len'},{n:'Lane Agility',u:'sec'},{n:'3/4 Court Sprint',u:'sec'},{n:'5-10-5 Shuttle',u:'sec'}]},
   rugby:{label:'Rugby',
     positions:[['FR','Front row (prop / hooker)','big'],['LK','Lock','big'],['BR','Back row (flanker / number 8)','mid'],
       ['HB','Scrum-half / fly-half','skill'],['CE','Centre','mid'],['OB','Wing / fullback','skill']],
@@ -1341,6 +1347,8 @@ const FIELD_T = {
   cod:  {name:'Speed: Change of Direction', slots:[['warm',['Sprint Warm-Up']],['plyo',['Lateral Bound']],
          ['agility',['Pro Agility Drill']],['position',[]],['cond',[]]]},
   cond: {name:'Conditioning', slots:[['warm',['Sprint Warm-Up']],['cond',[]],['tempo',['Tempo Runs','Bike Intervals']]]},
+  jump: {name:'Speed: Jump and Land', slots:[['warm',['Sprint Warm-Up']],['land',['Drop Landing']],['plyo',['Box Jump','Broad Jump']],
+         ['agility',['Pro Agility Drill']],['position',[]],['start',['10-Yard Starts']]]},
   primer:{name:'Game-Week Primer', slots:[['warm',['Sprint Warm-Up']],['start',['10-Yard Starts']],['plyo',['Broad Jump']]]},
   recovery:{name:'Recovery', slots:[['recover',['Recovery Flow']]]},
 };
@@ -1353,6 +1361,7 @@ const FRX = {
   build:  {off:3, pre:3, in:2, post:2, each:'× 50 yards'},
   fly:    {off:4, pre:5, in:3, post:0, each:'× 20 yards flying, 2-3 min rest'},
   plyo:   {off:3, pre:3, in:2, post:2, each:'sets of 5'},
+  land:   {off:3, pre:3, in:2, post:2, each:'sets of 3, freeze each landing for 2 s'},
   agility:{off:6, pre:6, in:4, post:0, each:'reps, full rest'},
   position:{off:6, pre:8, in:4, post:0, each:'reps, full rest'},
   cond:   {off:8, pre:12, in:6, post:0, each:'reps or rounds'},
@@ -1416,6 +1425,8 @@ const LESSONS = [
   {id:52,cat:'Nutrition',t:'Fuel the day you are about to have',b:'Game days and the day before them need more carbohydrate than rest days. Ledger moves your carb target up and down with your schedule, so a rest day with fewer carbs is the plan working, not you falling short.',aud:'all'},
   {id:53,cat:'Recovery',t:'Train by feel, but read it right',b:'Your morning check-in changes the session: a rough day trims it, a great day adds a little. It only works if you answer honestly, and Ledger compares you with your own normal, not anyone else\'s. Know soreness from pain. Soreness is a dull ache in the muscle that eases as you warm up. Pain is sharp, sits in a joint or one spot, or gets worse as you go. Train around soreness. Get pain checked.',aud:'all'},
   {id:54,cat:'Recovery',t:'A headache after a hit is a stop sign',b:'A headache, dizziness, feeling foggy or just not feeling right after a hit can be a concussion, and the symptoms can show up hours or days later. Tell your athletic trainer or coach, sit out, and only go back when a doctor or athletic trainer clears you. Missing one game beats missing the season.',aud:'all'},
+  {id:55,cat:'Injury-proofing',t:'Land like you mean it',b:'Most knee and ankle injuries in basketball happen on a landing or a cut, not a collision. Land on both feet when you can, soft and quiet, knees pushed out over your toes and hips back. Drop landings in your jump sessions train exactly that. If your knees cave in when you land, lower the box and fix it before you add height.',aud:'basketball'},
+  {id:56,cat:'Performance',t:'In season, practice is your jump workout',b:'A basketball practice already has hundreds of jumps and cuts. In season Ledger skips extra plyometrics and keeps two short lifts, one of them the day after a game, so your legs stay strong without getting tired. Your vertical holds up through February because you kept lifting, not because you jumped more.',aud:'basketball'},
 ];
 const LESSON_CATS = ['All','Training','Nutrition','Recovery','Performance','Mindset'];
 
@@ -1771,7 +1782,7 @@ function renderPlanToday(){
     items.push(planItem({tag:'Stop', tagCls:'game', title:'No training today', sub:'Rest, and get your symptoms checked before you train again.'}));
   if(plan.rest) items.push(planItem({tag:'Rest', title:'Rest day', sub:'Nothing scheduled. Walk, stretch and get to bed on time.'}));
   const notes = [];
-  if(!activeSports().length) notes.push('<strong>Add football or rugby in Settings</strong> and Ledger plans every day around your games, practices and team lifts.');
+  if(!activeSports().length) notes.push('<strong>Add your sports in Settings</strong> and Ledger plans every day around your games, practices and team lifts.');
   if(f && !f.checked && f.spike && sessions.length) notes.push('<strong>Your training load jumped this week,</strong> so sprint and accessory volume is trimmed. Check in above and Ledger fine-tunes it to how you feel.');
   notes.push(escapeHtml(dayFuel(plan).tip));
   el.innerHTML = '<div class="plan-items">'+items.join('')+'</div>'+notes.map(n=>'<p class="plan-note">'+n+'</p>').join('');
@@ -2184,7 +2195,7 @@ function focusList(){
 function hasFocus(k){ return focusList().includes(k); }
 function levelCfg(){ return LEVELS[profile.level] || LEVELS.inter; }
 function sportTests(){
-  const list = activeSports().length ? activeSports() : [{id:'football'},{id:'rugby'}];
+  const list = activeSports().length ? activeSports() : [{id:'football'},{id:'rugby'},{id:'basketball'}];
   const out = [];
   list.forEach(s=>SPORTS[s.id].tests.forEach(t=>{ if(!out.some(o=>o.n===t.n)) out.push(t); }));
   return out;
@@ -2306,7 +2317,7 @@ function applyProfile(){
   document.querySelectorAll('[data-unit-w]').forEach(e=>{ e.textContent = unitW(); });
   document.querySelectorAll('[data-unit-len]').forEach(e=>{ e.textContent = unitLen(); });
   const sub = document.getElementById('speedSubtitle');
-  if(sub) sub.textContent = (activeSports().map(s=>sportLabel(s.id)).join(' and ') || 'Football and rugby')+
+  if(sub) sub.textContent = (activeSports().map(s=>sportLabel(s.id)).join(' and ') || 'Football, rugby and basketball')+
     ' testing and explosive work, with intensity guided by your check-in on Today.';
   /* the test list follows the sports, keeping anything already logged */
   const sel = document.getElementById('speedMetric');
@@ -2387,7 +2398,7 @@ function renderOnboard(){
   if(onboardStep===1){
     html += '<h2>What do you play?</h2>'+
       '<p class="note" style="margin-top:0;">Ledger plans every week around your season: games, practices and the lifts your team already runs. '+
-      'Football and rugby for now. Pick both if you play both.</p>'+
+      'Football, rugby and basketball for now. Pick every sport you play.</p>'+
       (joinPrefilled ? '<div class="adj good">Your team\'s schedule is filled in from the invite. Pick your position and check the days.</div>' : '')+
       (IS_APP && !joinPrefilled ? '<div class="invite-paste"><label for="obInvite">Got a team invite?</label><div class="invite-row">'+
         '<input id="obInvite" type="text" inputmode="url" placeholder="Paste the invite link" autocomplete="off" autocapitalize="off" spellcheck="false">'+
@@ -3178,7 +3189,7 @@ function renderWeek(){
     '<button class="'+(i===weekOffset?'active':'')+'" onclick="setWeekOffset('+i+')">'+l+'</button>').join('');
   document.getElementById('weekSubtitle').textContent = activeSports().length
     ? pl.label+': '+PHASES[pl.phase].blurb.split(':')[1].trim()+' '+pl.detail
-    : 'Add football or rugby in Settings and Ledger plans each week around your season.';
+    : 'Add your sports in Settings and Ledger plans each week around your season.';
   document.getElementById('weekRange').textContent = shortDate(dates[0])+' to '+shortDate(dates[6]);
   list.innerHTML = dates.map(ds=>{
     const p0 = dayPlan(ds), d = parseDate(ds), f = dayFeel(ds);
@@ -3228,7 +3239,7 @@ function renderLoadChart(){
 function renderExtraLog(){
   const el = document.getElementById('extraLog');
   if(!el) return;
-  const sports = activeSports().length ? activeSports().map(s=>s.id) : ['football','rugby'];
+  const sports = activeSports().length ? activeSports().map(s=>s.id) : ['football','rugby','basketball'];
   el.innerHTML = '<div data-enter="saveExtraLog"><div class="row">'+
       '<div class="field"><label for="xlSport">Sport</label><select id="xlSport">'+sports.map(id=>'<option value="'+id+'">'+sportLabel(id)+'</option>').join('')+'</select></div>'+
       '<div class="field"><label for="xlKind">What</label><select id="xlKind"><option value="practice">Practice</option><option value="game">Game</option><option value="other">Other training</option></select></div>'+
@@ -3702,10 +3713,12 @@ function isGameDay(d){ return eventsOn(d).some(e=>e.kind==='game'); }
    If the team already lifts, Ledger adds one short add-on instead of a second program. */
 function inSeasonOwn(d){
   const ins = activeSports().filter(sp=>sportPhase(sp, d)==='in');
-  const games = new Set(), teamDays = new Set();
-  ins.forEach(sp=>{ sp.games.forEach(g=>games.add(g)); sp.team.forEach(t=>teamDays.add(t)); });
-  const blocked = new Set();
-  games.forEach(g=>{ blocked.add(g); blocked.add((g+1)%7); blocked.add((g+6)%7); });
+  const teamDays = new Set(), blocked = new Set();
+  ins.forEach(sp=>{
+    sp.team.forEach(t=>teamDays.add(t));
+    /* never the day before a game; after a collision game, not the next day either */
+    sp.games.forEach(g=>{ blocked.add(g); blocked.add((g+6)%7); if(!SPORTS[sp.id].court) blocked.add((g+1)%7); });
+  });
   const free = WEEK_ORDER.filter(w=>!blocked.has(w) && !teamDays.has(w));
   const out = {};
   if(!free.length) return out;
@@ -3731,7 +3744,9 @@ function offSeasonPlan(wd, phase){
   if(fi>=0){
     if(phase==='post'){ if(fi===0) fieldKey = 'cond'; }
     else {
-      const rot = GROUPS[primaryGroup()].field.slice(0, Math.max(1, fields.length));
+      let rot = GROUPS[primaryGroup()].field.slice(0, Math.max(1, fields.length));
+      /* a court is 28 metres long: jumping and landing, not top-speed sprinting */
+      if(activeSports().length && activeSports().every(s=>SPORTS[s.id].court)) rot = rot.map(k=>k==='maxv' ? 'jump' : k);
       if((hasFocus('conditioning') || phase==='pre') && !rot.includes('cond') && rot.length>1) rot[rot.length-1] = 'cond';
       fieldKey = rot[fi % rot.length];
     }
@@ -3753,8 +3768,9 @@ function dayPlan(dateStr){
   const gameTomorrow = isGameDay(addDays(d,1));
   const gameYesterday = isGameDay(addDays(d,-1));
   const keys = [];
+  const hitYesterday = eventsOn(addDays(d,-1)).some(e=>e.kind==='game' && !SPORTS[e.sport].court);
   if(game){ /* game day: nothing extra */ }
-  else if(gameYesterday) keys.push('recovery');
+  else if(hitYesterday) keys.push('recovery');
   else if(phase==='in'){
     if(!team){
       const own = inSeasonOwn(d)[wd];
@@ -3802,6 +3818,7 @@ function positionDrill(){
   const fb = activeSports().find(s=>s.id==='football');
   if(fb){ const p = positionInfo(fb); if(p && (p.group==='big' || p.group==='edge')) return ['Get-Off Starts','10-Yard Starts']; }
   if(activeSports().some(s=>s.id==='rugby')) return ['Ground-to-Sprint','10-Yard Starts'];
+  if(activeSports().some(s=>SPORTS[s.id].court)) return ['Defensive Slide to Sprint','10-Yard Starts'];
   return ['10-Yard Starts'];
 }
 const REP_OVERRIDE = {'Face Pull':[12,20],'Band Pull-Apart':[15,25],'Tib Raise':[15,25],'Nordic Curl':[3,6],'Standing Calf Raise':[10,15]};
@@ -3977,6 +3994,7 @@ const REGION_EX = {
   'Sled Sprint':['quad','hip','calf'], 'Hill Sprint':['quad','hip','calf','ham'], 'Build-Ups':['ham','calf'], 'Flying 20s':['ham','calf','hip'],
   'Pro Agility Drill':['hip','quad','calf','ham'], 'Ground-to-Sprint':['quad','hip','calf','shoulder'],
   'Play-Pace Sprints':['ham','calf','quad','hip'], 'Rugby Repeat Efforts':['ham','calf','quad','hip','shoulder'], 'Tempo Runs':['ham','calf'], 'Bike Intervals':['quad'],
+  'Court Sprints':['ham','calf','quad','hip'], 'Defensive Slide to Sprint':['hip','quad','calf','ham'], 'Drop Landing':['quad','calf','hip'],
   'Copenhagen Plank':['hip'], 'Neck Isometrics':['neck'], "Farmer's Carry":['arms','upback','lowback'],
   'Sprint Warm-Up':[], 'Recovery Flow':[]
 };
@@ -4877,7 +4895,7 @@ function renderProfileNotice(){
   const missingPos = activeSports().some(sp=>!sp.pos);
   el.innerHTML = '<div class="banner"><div><strong>Ledger now plans your week around your sports.</strong> '+
     (activeSports().length ? 'Check your '+(missingPos ? 'position, ' : '')+'season dates and team-lift days so the plan matches your real schedule.'
-                           : 'Add football or rugby so the plan matches your real schedule.')+
+                           : 'Add your sports so the plan matches your real schedule.')+
     '</div><div class="actions"><button class="btn small" onclick="go(\'settings\')">Open settings</button>'+
     '<button class="btn ghost small" onclick="dismissNotice()">Got it</button></div></div>';
 }

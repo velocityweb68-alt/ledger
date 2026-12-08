@@ -1,6 +1,6 @@
 # Ledger
 
-Training and nutrition for football and rugby players. Ledger plans each week around your season, your team's lifts and how you feel that morning.
+Training and nutrition for football, rugby and basketball players. Ledger plans each week around your season, your team's lifts and how you feel that morning.
 
 **Open it:** https://velocityweb68-alt.github.io/ledger/
 

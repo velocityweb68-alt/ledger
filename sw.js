@@ -1,7 +1,7 @@
 /* Ledger offline support. The app opens straight from the copy saved on the phone, so it
    starts instantly even with no signal. A new version downloads in the background and
    takes over the next time Ledger is opened. */
-const VERSION = 'ledger-d3250b226c67';
+const VERSION = 'ledger-20eec31af471';
 const SHELL = ["index.html", "manifest.webmanifest", "vendor/chart.umd.min.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png", "fonts/Barlow-Regular.woff2", "fonts/Barlow-Medium.woff2", "fonts/Barlow-SemiBold.woff2", "fonts/Barlow-Bold.woff2", "fonts/BarlowCondensed-SemiBold.woff2", "fonts/BarlowCondensed-Bold.woff2", "fonts/BarlowCondensed-ExtraBold.woff2"];
 
 self.addEventListener('install', e=>{

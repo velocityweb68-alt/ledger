@@ -2121,6 +2121,17 @@ function renderSpeedTabs(){
 function setActiveSpeedMetric(m){ activeSpeedMetric=m; renderSpeedTabs(); renderSpeedChartOnly(); }
 function renderSpeedChart(){ renderSpeedTabs(); renderSpeedChartOnly(); }
 
+/* reactive strength index: jump height in metres over ground contact in seconds, so 0.5 m off 0.25 s is 2.0 */
+function calcRsi(jumpH, contact){
+  if(!(jumpH>0) || !(contact>0)) return null;
+  const m = profile.units==='metric' ? jumpH/100 : jumpH*0.0254;
+  return +(m/contact).toFixed(2);
+}
+/* entries saved before the fix divided inches (or cm) by seconds; recompute those from the raw numbers */
+function rsiOf(p){
+  if(p.rsi==null) return null;
+  return p.rsi > 10 && p.jumpH && p.contact ? calcRsi(p.jumpH, p.contact) : p.rsi;
+}
 function addPlyo(){
   const exercise = document.getElementById('plyoExercise').value.trim();
   const category = document.getElementById('plyoCategory').value;
@@ -2131,7 +2142,7 @@ function addPlyo(){
   const contactRaw = document.getElementById('plyoContact').value;
   const jumpH = jumpHRaw!=='' ? Number(jumpHRaw) : null;
   const contact = contactRaw!=='' ? Number(contactRaw) : null;
-  const rsi = (jumpH && contact) ? +(jumpH/contact).toFixed(2) : null;
+  const rsi = calcRsi(jumpH, contact);
   if(!exercise || sets<=0) return;
   plyoLog.push({date, exercise, category, sets, reps, jumpH, contact, rsi});
   LS.set('ledger_plyo', plyoLog);
@@ -2150,8 +2161,8 @@ function renderPlyoList(){
   list.innerHTML = [...plyoLog].reverse().map(p=>{
     const idx = plyoLog.indexOf(p);
     return '<div class="list-row"><div>'+escapeHtml(p.exercise)+' <span class="meta">('+escapeHtml(p.category)+')</span></div>'+
-      '<div class="nums"><span>'+p.date+'</span><span>'+p.sets+'x'+p.reps+'</span>'+
-      (p.rsi!=null? '<span>RSI '+p.rsi+'</span>':'')+
+      '<div class="nums"><span>'+shortDate(p.date)+'</span><span>'+p.sets+' × '+p.reps+'</span>'+
+      (rsiOf(p)!=null? '<span>RSI '+rsiOf(p)+'</span>':'')+
       '<button class="del" onclick="deletePlyo('+idx+')">remove</button></div></div>';
   }).join('');
 }
@@ -2783,10 +2794,11 @@ function renderProgress(){
   if(!progTest || !tests.includes(progTest)) progTest = tests[0] || null;
   if(progTest){
     const lb = lowerBetter(progTest), pts = testPoints(progTest), ch = bestChange(pts, (a,b)=> lb ? a<b : a>b);
-    const dp = lb ? 2 : 1, unit = lb ? ' s' : (TEST_UNIT[progTest]==='len' ? ' '+unitLen() : '');
+    const long = lb && pts.some(p=>p.v>=60);   /* a Bronco or a mile reads as 5:18, not 318.00 s */
+    const dp = long ? 0 : lb ? 2 : 1, unit = long ? '' : lb ? ' s' : (TEST_UNIT[progTest]==='len' ? ' '+unitLen() : '');
     tiles.push(!ch ? {label:progTest, empty:'No result in this range'}
-      : {label:progTest+(lb ? ', best' : ''), value:fmtNum(ch.now.v, dp), unit, delta:ch.delta, good: ch.delta==null ? null : (lb ? ch.delta<0 : ch.delta>0),
-         fmt:v=>fmtNum(v, dp)+unit, minDelta: lb ? 0.005 : 0.05, since, sub:(lb ? 'Lower is better. ' : '')+'Set '+shortDate(ch.now.date), spark:sparkSvg(pts.map(p=>p.v))});
+      : {label:progTest+(lb ? ', best' : ''), value: long ? fmtTest(progTest, ch.now.v) : fmtNum(ch.now.v, dp), unit, delta:ch.delta, good: ch.delta==null ? null : (lb ? ch.delta<0 : ch.delta>0),
+         fmt:v=> long ? fmtNum(v, 0)+' s' : fmtNum(v, dp)+unit, minDelta: lb ? 0.005 : 0.05, since, sub:(lb ? 'Lower is better. ' : '')+'Set '+shortDate(ch.now.date), spark:sparkSvg(pts.map(p=>p.v))});
   } else tiles.push({label:'Speed test', empty:'Log a 40, a 10-yard split or a jump in Performance'});
   const ws = avgWeightSeries().filter(inRange);
   if(ws.length){
@@ -2861,7 +2873,7 @@ function showHeatDetail(ds){
   loadLog.filter(e=>e.date===ds && (e.kind==='practice' || e.kind==='game')).forEach(e=>bits.push(sportLabel(e.sport)+' '+e.kind+' '+e.min+' min at '+e.rpe+'/10'));
   const r = readinessFor(ds), load = dayLoad(ds);
   const when = parseDate(ds).toLocaleDateString(undefined,{weekday:'long', month:'short', day:'numeric'});
-  el.innerHTML = '<strong>'+escapeHtml(when)+'.</strong> '+escapeHtml(bits.length ? bits.join(', ')+'. Load '+fmtNum(load)+'.' : (load ? 'Load '+fmtNum(load)+'.' : 'Rest.'))+
+  el.innerHTML = '<strong>'+escapeHtml(when)+'.</strong> '+escapeHtml(bits.length ? bits.join(', ')+'. Load '+fmtNum(load)+'.' : (load ? 'Load '+fmtNum(load)+'.' : ds===todayStr() ? 'Nothing logged yet today.' : 'Rest.'))+
     (r ? ' Check-in '+fmtNum(readinessScore(r), 1)+' of 5.' : '');
 }
 
@@ -2919,6 +2931,18 @@ function renderProgWeekly(n){
     barDS('Ledger sessions', wk.map(w=>w.ledger), 1)
   ]}, options:opts});
 }
+/* a test result in its own units: 4.96 s, 5:18, 27.5 in, level 16.2 */
+function fmtTest(name, v){
+  const u = TEST_UNIT[name];
+  if(u==='sec'){
+    if(v>=60){ const t = Math.round(v); return Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); }
+    return fmtNum(v, 2)+' s';
+  }
+  if(u==='len') return fmtNum(v, 1)+' '+unitLen();
+  if(u==='level') return 'Level '+fmtNum(v, 1);
+  if(u==='mph') return fmtNum(v, 1)+' mph';
+  return fmtNum(v, 1);
+}
 function renderRecords(u){
   const rows = [];
   PROG_LIFTS.forEach(([lift])=>{
@@ -2930,13 +2954,13 @@ function renderRecords(u){
   speedTests().forEach(t=>{
     const lb = lowerBetter(t), all = speedLog.filter(s=>s.metric===t);
     const b = all.reduce((m,s)=> m==null || (lb ? s.value<m.value : s.value>m.value) ? s : m, null);
-    rows.push([t, fmtNum(b.value, lb ? 2 : 1)+(lb ? ' s' : ''), shortDate(b.date)]);
+    rows.push([t, fmtTest(t, b.value), shortDate(b.date)]);
   });
   const wk = weeklyCounts(26), top = wk.reduce((m,w)=> (w.ledger+w.team+w.sport) > (m.ledger+m.team+m.sport) ? w : m, wk[0]);
   const topN = top.ledger+top.team+top.sport;
   if(topN) rows.push(['Busiest week', topN+' sessions', 'Week of '+shortDate(top.start)]);
   const st = streaks();
-  if(st.best) rows.push(['Logging streak', st.best+' days', st.cur ? 'Best. Current: '+st.cur : 'Best']);
+  if(st.best) rows.push(['Longest logging streak', st.best+' days', st.cur===st.best ? 'Still going' : st.cur ? 'Current streak: '+st.cur+' day'+(st.cur===1 ? '' : 's') : 'Log something today to start a new one']);
   document.getElementById('progRecords').innerHTML = rows.length
     ? '<div class="records">'+rows.map(r=>'<div class="rec"><div class="rec-name">'+escapeHtml(r[0])+'</div><div class="rec-val">'+escapeHtml(r[1])+'</div><div class="rec-when">'+escapeHtml(r[2])+'</div></div>').join('')+'</div>'
     : '<div class="empty">Your bests show up here as you log.</div>';
@@ -3165,7 +3189,7 @@ function renderRsiChart(){
   drawChart('rsiChart', {
     type:'line',
     data:{ labels:pts.map(p=>shortDate(p.date)), datasets:[
-      lineDS(activeRsiEx+' — RSI', pts.map(p=>p.rsi), 1, {fill:true})
+      lineDS(activeRsiEx+' — RSI', pts.map(rsiOf), 1, {fill:true})
     ]},
     options: chartOpts(null, false)
   });
@@ -3232,7 +3256,7 @@ function renderWeek(){
     const p = f && f.checked ? Object.assign({}, p0, {sessions:feelSessions(p0, f)}) : p0;
     const chips = dayChipsHtml(p);
     const editing = dayEdit && dayEdit.host==='week' && dayEdit.ds===ds;
-    const changed = activeSports().some(sp=>schedOn(ds, sp.id));
+    const changed = schedChanged(ds);
     return '<div class="wk-day'+(ds===today?' today':'')+(editing?' editing':'')+'"><div class="wk-date">'+DAY_SHORT[d.getDay()]+'<b>'+d.getDate()+'</b></div>'+
       '<div class="wk-items">'+(chips.length ? chips.join('') : '<span class="rest">Rest</span>')+
       (changed ? '<span class="wk-changed" title="Changed from your usual week">Changed</span>' : '')+
@@ -3715,7 +3739,14 @@ function saveTeamLift(ds, sport){
     if(lib && e.r>0){
       const st = exState[e.n] || {misses:0};
       Object.assign(st, {lastW:e.w, lastR:e.r, lastDate:ds, msg:''});
-      if(st.nextW==null && e.w>0 && incFor(lib)>0) st.nextW = e.w;
+      const inc = incFor(lib);
+      if(st.nextW==null && e.w>0 && inc>0) st.nextW = e.w;
+      /* got stronger in the team's program: Ledger's target catches up, matched to its own rep target
+         with 5% held back, so a team triple doesn't turn into an impossible set of five */
+      else if(e.w>0 && inc>0 && e.r>=2 && e.r<=12){
+        const reps = st.nextReps || 5, w = roundDownTo(e1rm(e.w, e.r)*0.95/(1 + reps/30), inc);
+        if(w > st.nextW){ st.nextW = w; st.misses = 0; st.msg = 'Caught up to your team lift: '+w+' '+unitW()+' × '+reps+' next time.'; }
+      }
       exState[e.n] = st;
     }
     const core = teamCoreLift(e.n);
@@ -4046,6 +4077,15 @@ function schedIndex(){
 }
 function schedOn(ds, id){ const day = schedIndex()[ds]; return day ? day[id] || null : null; }
 function datedMode(id){ return (profile.datedGames||[]).includes(id); }
+/* a real change from the usual week: not a game entered by date, and not just an opponent or start time */
+function schedChanged(ds){
+  const d = parseDate(ds);
+  return activeSports().some(sp=>{
+    const ov = schedOn(ds, sp.id);
+    if(!ov || (ov.kind==='game' && datedMode(sp.id))) return false;
+    return ov.kind!==(usualKind(sp, d) || 'off') || !!ov.noTeam;
+  });
+}
 /* keeps a year of history, sorted, so the list stays small */
 function setSchedList(list){
   const cut = isoLocal(addDays(parseDate(todayStr()), -370));
@@ -4258,7 +4298,8 @@ function renderSchedule(){
   const row = e=>{
     const d = parseDate(e.date), n = Math.round((d - parseDate(today))/864e5);
     return '<div class="sched-row"><div class="sr-date">'+DAY_SHORT[d.getDay()]+'<b>'+d.getDate()+'</b>'+d.toLocaleDateString(undefined,{month:'short'})+'</div>'+
-      '<div class="sr-what">'+escapeHtml(overrideText(e))+'<div class="sr-sub">'+(n===0 ? 'Today' : n>0 ? (n===1 ? 'Tomorrow' : 'In '+n+' days') : (n===-1 ? 'Yesterday' : -n+' days ago'))+
+      '<div class="sr-what">'+escapeHtml(e.kind==='game' ? overrideText(Object.assign({}, e, {time:''})) : overrideText(e))+'<div class="sr-sub">'+
+      (e.kind==='game' && e.time ? fmtTime(e.time)+' · ' : '')+(n===0 ? 'Today' : n>0 ? (n===1 ? 'Tomorrow' : 'In '+n+' days') : (n===-1 ? 'Yesterday' : -n+' days ago'))+
       (sportPhase(activeSports().find(s=>s.id===e.sport), d)!=='in' ? ' · outside your season dates' : '')+'</div></div>'+
       '<div class="sr-act"><button class="wk-open" onclick="editSchedDay(\''+e.date+'\')">Edit</button><button class="wk-open" onclick="removeSched(\''+e.date+'\',\''+e.sport+'\')">Remove</button></div></div>';
   };
@@ -5037,7 +5078,10 @@ function checkAdjustment(){
     }
   }
   for(const lift of LIFTS){
-    const win = e1rmWindows(analysisSet(strengthLog.filter(s=>s.lift===lift)));
+    /* like against like: a team lift in season and Ledger's own lift after it aren't the same test */
+    const all = analysisSet(strengthLog.filter(s=>s.lift===lift));
+    const src = x => x.src==='team' ? 'team' : 'own', last = all[all.length-1];
+    const win = last ? e1rmWindows(all.filter(x=>src(x)===src(last))) : null;
     if(win){
       /* 7%: a single session after a weight jump can dip ~5% on paper without anything being wrong */
       if(win.recent < win.prior*0.93){
